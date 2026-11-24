@@ -1,0 +1,99 @@
+/* listings 模組：首頁、搜尋、上架、商品頁、我的上架、願望清單（行動裝置優先，360px 可用） */
+
+/* ---------- 書籍卡片 ---------- */
+.lst-grid { align-items: stretch; }
+.lst-card { height: 100%; }
+.lst-card .info { display: flex; flex-direction: column; gap: 2px; }
+.lst-card .meta { overflow-wrap: anywhere; }
+.lst-card-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; margin-top: auto; padding-top: 4px; }
+.lst-course { color: var(--primary-dark); }
+
+/* ---------- 首頁 ---------- */
+.lst-hero h1 { margin-bottom: .4em; }
+.lst-hero-search { margin-top: 12px; }
+.lst-hero-search input { border-color: transparent; }
+.lst-hero-btn { background: #fff; color: var(--primary-dark); border-color: #fff; flex: 0 0 auto; }
+.lst-hero-btn:hover { background: var(--primary-soft); color: var(--primary-dark); }
+.lst-hero-stats { margin: 10px 0 0; opacity: .9; }
+.lst-quick { margin-bottom: 20px; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 900px) { .lst-quick { grid-template-columns: repeat(4, 1fr); } }
+.lst-quick-item { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--text); margin: 0; padding: 14px; }
+.lst-quick-item:hover { border-color: var(--primary); color: var(--text); }
+.lst-section { margin-bottom: 24px; }
+.lst-section .page-head { margin-bottom: 10px; }
+.lst-chips { gap: 8px; margin-bottom: 12px; }
+.lst-chip { text-decoration: none; padding: 4px 12px; font-size: .9rem; }
+
+/* ---------- 搜尋 ---------- */
+.lst-search-form { padding: 14px; }
+.lst-filters { margin-top: 12px; }
+.lst-filters summary { cursor: pointer; color: var(--primary); font-weight: 600; padding: 4px 0; }
+.lst-filters[open] summary { margin-bottom: 10px; }
+.lst-range { display: flex; align-items: center; gap: 6px; }
+.lst-range input { min-width: 0; }
+.lst-sort { margin-top: 10px; justify-content: flex-end; }
+.lst-sort label { margin: 0; font-weight: 400; }
+.lst-sort select { width: auto; min-width: 150px; }
+.lst-summary { border-left: 4px solid var(--accent); }
+.lst-summary-line { font-size: 1.1rem; margin: 0; }
+
+/* ---------- 上架／編輯表單 ---------- */
+.lst-form fieldset { margin-bottom: 18px; }
+.lst-form .search-bar .btn { flex: 0 0 auto; }
+.lst-status:empty { display: none; }
+.lst-status { margin: 4px 0 12px; }
+.lst-bib { display: flex; flex-direction: column; gap: 12px; }
+.lst-cover-preview { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.lst-cover-preview .hint { text-align: center; max-width: 180px; }
+.lst-bib-fields { flex: 1; min-width: 0; }
+@media (min-width: 560px) {
+  .lst-bib { flex-direction: row; align-items: flex-start; }
+  .lst-cover-preview { flex: 0 0 150px; }
+}
+.lst-checkbox-cell { display: flex; align-items: flex-end; }
+@media (min-width: 560px) { .lst-checkbox-cell { padding-bottom: 10px; } }
+.lst-suggest { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; font-size: .95rem; }
+.lst-suggest.is-loading { opacity: .6; }
+.lst-declare { margin-bottom: 16px; }
+.lst-declare label { margin: 0; }
+.lst-fixed-isbn { margin-bottom: 10px; }
+/* 讓 Enter 預設送出「確認上架」的隱藏按鈕（不能用 display:none，部分瀏覽器會略過） */
+.lst-hidden-submit { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* ---------- 商品頁 ---------- */
+.lst-detail-main { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
+.lst-detail-cover { align-self: center; }
+.lst-detail-info { min-width: 0; flex: 1; }
+@media (min-width: 640px) {
+  .lst-detail-main { flex-direction: row; align-items: flex-start; }
+  .lst-detail-cover { align-self: flex-start; }
+}
+.lst-title { margin: 8px 0 4px; overflow-wrap: anywhere; }
+.lst-price-lg { font-size: 1.6rem; margin: 8px 0 4px; }
+.lst-orig { font-weight: 400; margin-left: 8px; text-decoration: line-through; }
+.lst-details { border-top: 1px solid var(--border); padding-top: 14px; }
+.lst-details dd { overflow-wrap: anywhere; }
+@media (max-width: 400px) {
+  dl.lst-details { grid-template-columns: 1fr; gap: 0; }
+  dl.lst-details dt { margin-top: 8px; font-size: .85rem; }
+}
+.lst-subhead { margin-top: 18px; }
+.lst-description { white-space: normal; overflow-wrap: anywhere; background: var(--surface-2); padding: 12px; border-radius: 8px; }
+.lst-report { margin-top: 16px; }
+.lst-others .page-head { margin-bottom: 10px; }
+.lst-others td.price { white-space: nowrap; }
+
+/* ---------- 我的上架 ---------- */
+.lst-status-group { margin-bottom: 20px; }
+.lst-status-group h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lst-mine-item { display: flex; gap: 12px; }
+.lst-mine-item .cover { flex: 0 0 64px; width: 64px; height: 90px; }
+.lst-mine-info { min-width: 0; flex: 1; }
+.lst-mine-info .actions { margin-top: 6px; }
+
+/* ---------- 願望清單 ---------- */
+.lst-wish-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.lst-wish-head > div:first-child { min-width: 0; flex: 1 1 200px; overflow-wrap: anywhere; }
+.lst-wish-new { background: #fbfaf5; }
+.lst-wish-matches { margin-top: 12px; }
+a.tag { text-decoration: none; }

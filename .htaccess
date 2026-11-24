@@ -1,0 +1,12 @@
+# 建議把網站根目錄設為 public/。若根目錄指到專案根，這裡會把請求導到 public/ 並擋住敏感檔案。
+<IfModule mod_authz_core.c>
+  <FilesMatch "^\.|\.(sql|log|md|json|lock|ps1|sh|ini)$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(src|database|scripts|tests|storage|docs|vendor)(/|$) - [F,L]
+  RewriteCond %{REQUEST_URI} !/public/
+  RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

@@ -1,0 +1,14 @@
+{
+    "name": "group6/textbook-exchange",
+    "description": "二手教科書與共筆智慧媒合系統 V1.0",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.1",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "ext-mbstring": "*",
+        "ext-curl": "*",
+        "phpmailer/phpmailer": "^6.9 || ^7.0"
+    }
+}

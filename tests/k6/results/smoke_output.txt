@@ -1,0 +1,78 @@
+time="2026-11-24T09:44:27+08:00" level=info msg="BASE_URL=http://127.0.0.1:8106  MODE=smoke  STEPS=home,notifications,profile  VUS=5  DURATION=30s" source=console
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.90' rate=100.00%
+
+    http_req_duration{expected_response:true}
+    ✓ 'p(95)<10000' p(95)=215.92ms
+
+    http_req_duration{page:home}
+    ✓ 'p(95)<10000' p(95)=82.73ms
+
+    http_req_duration{page:login_form}
+    ✓ 'p(95)<10000' p(95)=116.54ms
+
+    http_req_duration{page:login}
+    ✓ 'p(95)<10000' p(95)=651.51ms
+
+    http_req_duration{page:logout}
+    ✓ 'p(95)<10000' p(95)=42.88ms
+
+    http_req_duration{page:notifications}
+    ✓ 'p(95)<10000' p(95)=93.61ms
+
+    http_req_duration{page:otp}
+    ✓ 'p(95)<10000' p(95)=206.77ms
+
+    http_req_duration{page:profile}
+    ✓ 'p(95)<10000' p(95)=53.88ms
+
+    http_req_failed
+    ✓ 'rate<0.10' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 203     5.856099/s
+    checks_succeeded...: 100.00% 203 out of 203
+    checks_failed......: 0.00%   0 out of 203
+
+    ✓ 登入頁 200
+    ✓ 密碼正確 → 進入驗證碼頁
+    ✓ 驗證碼正確 → 登入成功
+    ✓ 首頁 200
+    ✓ 通知頁 200
+    ✓ 我的帳號頁 200
+    ✓ 登出成功 → 回登入頁
+
+    CUSTOM
+    flow_completed.................: 29     0.836586/s
+
+    HTTP
+    http_req_duration..............: avg=66.7ms   min=4.13ms  med=29.03ms  p(90)=186.48ms p(95)=215.92ms max=944.49ms
+      { expected_response:true }...: avg=66.7ms   min=4.13ms  med=29.03ms  p(90)=186.48ms p(95)=215.92ms max=944.49ms
+      { page:home }................: avg=36.59ms  min=8.63ms  med=31.21ms  p(90)=66.9ms   p(95)=82.73ms  max=105.54ms
+      { page:login_form }..........: avg=26.58ms  min=4.72ms  med=6.58ms   p(90)=68.19ms  p(95)=116.54ms max=171.71ms
+      { page:login }...............: avg=187.42ms min=10.91ms med=179.26ms p(90)=414.06ms p(95)=651.51ms max=944.49ms
+      { page:logout }..............: avg=14.63ms  min=4.13ms  med=6.01ms   p(90)=32.72ms  p(95)=42.88ms  max=159.58ms
+      { page:notifications }.......: avg=31.42ms  min=7.07ms  med=24.85ms  p(90)=43.68ms  p(95)=93.61ms  max=149.03ms
+      { page:otp }.................: avg=70.2ms   min=8.51ms  med=34.51ms  p(90)=156.64ms p(95)=206.77ms max=233.34ms
+      { page:profile }.............: avg=30.02ms  min=6.69ms  med=25.47ms  p(90)=33.76ms  p(95)=53.88ms  max=172.58ms
+    http_req_failed................: 0.00%  0 out of 291
+    http_reqs......................: 291    8.394704/s
+
+    EXECUTION
+    iteration_duration.............: avg=5.69s    min=4.06s   med=5.71s    p(90)=6.59s    p(95)=6.95s    max=7.36s   
+    iterations.....................: 29     0.836586/s
+    vus............................: 1      min=1        max=5
+    vus_max........................: 5      min=5        max=5
+
+    NETWORK
+    data_received..................: 1.3 MB 39 kB/s
+    data_sent......................: 55 kB  1.6 kB/s
+
+
+

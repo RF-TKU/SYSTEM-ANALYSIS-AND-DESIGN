@@ -1,0 +1,50 @@
+/* 共筆分享（notes-price 模組）— 手機優先，延用 app.css 的變數與元件 */
+
+.notes-notice { font-size: .92rem; }
+
+/* 分頁籤：全部共筆／我的共筆 */
+.note-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; overflow-x: auto; }
+.note-tabs a { padding: 10px 14px; text-decoration: none; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; font-weight: 600; }
+.note-tabs a:hover { color: var(--text); }
+.note-tabs a.active { color: var(--primary-dark); border-bottom-color: var(--primary); }
+.note-tab-count { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: .75rem; line-height: 1.6; }
+
+/* 搜尋 */
+.note-search { padding: 16px; }
+.note-search form { margin: 0; }
+.note-search .form-group { margin-bottom: 10px; }
+.note-result-count { margin: 0 0 8px; }
+
+/* 列表 */
+.note-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .note-list { grid-template-columns: repeat(2, 1fr); } }
+.note-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; min-width: 0; }
+.note-card:hover { border-color: #cfc6b3; }
+.note-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.note-card-title { font-size: 1.05rem; margin: 0 0 4px; overflow-wrap: anywhere; }
+.note-card-title a { text-decoration: none; color: var(--text); }
+.note-card-title a:hover { color: var(--primary); text-decoration: underline; }
+.note-card .meta { margin: 0 0 6px; }
+.note-card-desc { color: var(--text); font-size: .92rem; margin: 0 0 6px; overflow-wrap: anywhere; }
+.note-card .actions { margin-top: 8px; }
+.note-status-hidden { border-left: 4px solid #efcfae; }
+.note-status-taken_down { border-left: 4px solid #eec4bb; }
+.note-state-msg { background: var(--surface-2); border-radius: 6px; padding: 6px 10px; margin: 6px 0 0; color: var(--muted); }
+
+/* 詳細頁 */
+.note-detail .note-title { overflow-wrap: anywhere; }
+.note-details { margin-bottom: 16px; }
+.note-details dd { overflow-wrap: anywhere; }
+.note-link-box { background: var(--primary-soft); border: 1px solid #bcd9cf; border-radius: var(--radius); padding: 14px 16px; margin: 16px 0; }
+.note-link-box h2, .note-description h2 { font-size: 1rem; margin-bottom: 8px; }
+.note-link-box p { margin-bottom: 6px; }
+.note-external { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.note-url { color: var(--muted); overflow-wrap: anywhere; word-break: break-all; font-family: ui-monospace, Consolas, monospace; }
+.note-link-warning { color: var(--warning); font-weight: 600; }
+.note-desc-text { overflow-wrap: anywhere; line-height: 1.75; }
+.note-declaration { border-top: 1px dashed var(--border); padding-top: 10px; margin-top: 16px; }
+
+/* 表單 */
+.req { color: var(--danger); font-weight: 700; }
+.note-agree { background: var(--warning-soft); border: 1px solid #eedba5; border-radius: 8px; padding: 10px 12px; }
+.note-danger-zone h2 { font-size: 1rem; color: var(--danger); }

@@ -1,0 +1,111 @@
+/* orders 模組：下單、訂單列表、訂單詳情（時間軸、留言、評價）、公開個人頁。手機 360px 可用。 */
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.pre-wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tag-blue { background: var(--info-soft); color: #24446b; border-color: #c7d6ea; }
+.page-head h1 .tag { vertical-align: middle; font-size: .8rem; }
+
+/* ---------- 商品摘要 ---------- */
+.order-product-inner { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px; }
+.order-product-inner .cover { flex: 0 0 72px; }
+.order-product-inner .info { min-width: 0; flex: 1; }
+.order-product-title { font-size: 1.1rem; margin-bottom: 4px; overflow-wrap: anywhere; }
+.order-product-title a { color: var(--text); text-decoration: none; }
+.order-product-title a:hover { color: var(--primary); text-decoration: underline; }
+.order-product .details { margin-top: 8px; }
+.order-product .details dd { overflow-wrap: anywhere; min-width: 0; }
+.order-product .details .hint { margin-top: 2px; }
+.no-cash-flow strong { display: inline; }
+
+/* ---------- 下單表單 ---------- */
+.order-form fieldset label.radio { margin-bottom: 6px; }
+.char-counter { display: block; text-align: right; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+.char-counter.over { color: var(--danger); font-weight: 700; }
+
+/* ---------- 訂單列表 ---------- */
+.order-tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--border); margin-bottom: 12px; }
+.order-tabs a { flex: 1; text-align: center; padding: 10px 12px; text-decoration: none; color: var(--muted); font-weight: 700; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.order-tabs a.active { color: var(--primary-dark); border-bottom-color: var(--primary); }
+@media (min-width: 640px) { .order-tabs a { flex: 0 0 auto; min-width: 120px; } }
+.order-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-decoration: none; font-size: .9rem; }
+.chip:hover { border-color: var(--primary); color: var(--text); }
+.chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.chip-count { font-size: .78rem; opacity: .75; }
+.order-item { display: flex; gap: 12px; align-items: flex-start; }
+.order-item .cover { flex: 0 0 56px; width: 56px; height: 78px; }
+.order-item .info { flex: 1; min-width: 0; }
+.order-item .meta { margin: 0; }
+.order-title { font-weight: 700; color: var(--text); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.order-title:hover { color: var(--primary); }
+.order-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: 0 0 auto; }
+@media (max-width: 479px) {
+  .order-item { flex-wrap: wrap; }
+  .order-side { flex: 1 0 100%; flex-direction: row; align-items: center; justify-content: flex-end; padding-left: 68px; }
+}
+
+/* ---------- 訂單詳情版面 ---------- */
+.order-layout { display: grid; gap: 16px; grid-template-columns: 1fr; align-items: start; }
+.order-layout > .card, .order-main > .card { margin-bottom: 0; }
+.order-main { display: grid; gap: 16px; min-width: 0; }
+@media (min-width: 900px) {
+  .order-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .order-chat-card { position: sticky; top: 72px; }
+}
+
+/* 時間軸 */
+.order-timeline { list-style: none; margin: 0 0 12px; padding: 0 0 0 20px; border-left: 2px solid var(--border); }
+.order-timeline li { position: relative; padding: 0 0 12px 10px; }
+.order-timeline li:last-child { padding-bottom: 0; }
+.order-timeline li::before { content: ""; position: absolute; left: -28px; top: .4em; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 2px solid var(--border); }
+.order-timeline li.done::before { background: var(--primary); border-color: var(--primary); }
+.order-timeline li.cancelled::before { background: var(--danger); border-color: var(--danger); }
+.order-timeline li.todo strong { color: var(--muted); }
+.order-timeline p { margin: 2px 0 0; overflow-wrap: anywhere; }
+
+/* 取消／婉拒 */
+.cancel-box { flex: 1 1 100%; }
+.cancel-box > summary { list-style: none; display: inline-flex; }
+.cancel-box > summary::-webkit-details-marker { display: none; }
+.cancel-box[open] > summary { margin-bottom: 8px; }
+.cancel-box form { background: var(--danger-soft); border: 1px solid #eec4bb; border-radius: 8px; padding: 12px; display: grid; gap: 8px; }
+.cancel-box form label { margin: 0; }
+.cancel-box form .btn { justify-self: start; }
+@media (min-width: 560px) { .cancel-box { flex: 0 1 auto; } }
+
+/* 留言 */
+.order-chat { max-height: 480px; overflow-y: auto; padding: 4px 2px; margin-bottom: 12px; -webkit-overflow-scrolling: touch; }
+.order-chat .msg { overflow-wrap: anywhere; }
+.order-chat .msg .meta { margin-bottom: 2px; }
+.msg-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-form textarea { min-height: 80px; }
+.chat-form .btn { margin-top: 8px; }
+
+/* 評價 */
+.review-list { margin-bottom: 14px; }
+.review-comment { margin: 6px 0 4px; }
+.rating-fieldset { border: 0; padding: 0; margin: 0 0 10px; }
+.rating-input { display: inline-flex; flex-direction: row-reverse; gap: 2px; }
+.rating-input input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rating-input label { font-size: 2.1rem; line-height: 1; color: #d9d4c7; cursor: pointer; margin: 0; padding: 2px 3px; font-weight: 400; }
+.rating-input input:checked ~ label,
+.rating-input label:hover,
+.rating-input label:hover ~ label { color: #e0a100; }
+.rating-input input:focus-visible + label { outline: 3px solid rgba(47, 111, 94, .35); border-radius: 4px; }
+
+/* ---------- 公開個人頁 ---------- */
+.profile-head { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.avatar { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #fff; font-size: 1.5rem; font-weight: 700; }
+.profile-head .info { min-width: 0; }
+.profile-name { margin: 0 0 2px; overflow-wrap: anywhere; }
+.profile-name .tag { vertical-align: middle; font-size: .75rem; }
+.profile-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.stat { background: var(--surface-2); border-radius: 8px; padding: 10px 4px; }
+.stat-value { font-size: 1.4rem; font-weight: 700; line-height: 1.2; }
+.stat-label { color: var(--muted); font-size: .8rem; line-height: 1.4; }
+.rating-bars { list-style: none; margin: 0 0 14px; padding: 0; max-width: 360px; }
+.rating-bars li { display: flex; align-items: center; gap: 8px; font-size: .85rem; margin-bottom: 4px; }
+.rating-bar-label { flex: 0 0 34px; color: var(--muted); }
+.rating-bar { flex: 1; height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.rating-bar-fill { display: block; height: 100%; background: #e0a100; }
+.rating-bar-count { flex: 0 0 28px; text-align: right; color: var(--muted); }
