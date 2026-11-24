@@ -24,6 +24,7 @@ const ISBN_SOURCE_LABELS = [
     'google'      => 'Google Books',
     'openlibrary' => 'Open Library',
     'manual'      => '賣家手動填寫',
+    'demo'        => '示範資料（假資料）',
 ];
 
 /** 查詢書目；查無或服務中斷回傳 null */
@@ -179,7 +180,13 @@ function isbn_api_url(string $source, string $isbn13): string
         'openlibrary' => 'https://openlibrary.org/api/books?bibkeys=ISBN:{isbn}&format=json&jscmd=data',
     ];
     $override = env($source === 'google' ? 'ISBN_GOOGLE_URL' : 'ISBN_OPENLIBRARY_URL', '') ?? '';
-    return str_replace('{isbn}', rawurlencode($isbn13), $override !== '' ? $override : $defaults[$source]);
+    $url = str_replace('{isbn}', rawurlencode($isbn13), $override !== '' ? $override : $defaults[$source]);
+    // 選用：Google Books API 金鑰（Google Cloud 免費申請、不產生費用）。免金鑰端點的額度全球共用，常回 429。
+    $key = env('GOOGLE_BOOKS_API_KEY', '') ?? '';
+    if ($source === 'google' && $override === '' && $key !== '') {
+        $url .= '&key=' . rawurlencode($key);
+    }
+    return $url;
 }
 
 /**

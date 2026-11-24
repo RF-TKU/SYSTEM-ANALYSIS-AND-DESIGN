@@ -82,7 +82,7 @@ CREATE TABLE isbn_cache (
   publisher      VARCHAR(255) NOT NULL DEFAULT '',
   published_date VARCHAR(20)  NOT NULL DEFAULT '',
   cover_url      VARCHAR(500) NULL,
-  source         ENUM('google','openlibrary','none') NOT NULL DEFAULT 'none',
+  source         ENUM('google','openlibrary','demo','none') NOT NULL DEFAULT 'none',  -- demo = seed 示範假資料
   fetched_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (isbn13)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -97,7 +97,7 @@ CREATE TABLE products (
   publisher               VARCHAR(255) NOT NULL DEFAULT '',
   edition                 VARCHAR(50)  NOT NULL DEFAULT '',      -- 版次（賣家須確認）
   cover_url               VARCHAR(500) NULL,
-  data_source             ENUM('google','openlibrary','manual') NOT NULL DEFAULT 'manual', -- 書目來源標示
+  data_source             ENUM('google','openlibrary','manual','demo') NOT NULL DEFAULT 'manual', -- 書目來源標示（demo = 示範假資料）
   course_name             VARCHAR(100) NOT NULL DEFAULT '',      -- 課程名稱（教授＋課程媒合）
   professor               VARCHAR(50)  NOT NULL DEFAULT '',      -- 授課教授
   school                  VARCHAR(100) NOT NULL DEFAULT '',      -- 上架時複製賣家學校，供篩選

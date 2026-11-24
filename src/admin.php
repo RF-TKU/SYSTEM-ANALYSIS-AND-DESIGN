@@ -38,10 +38,10 @@ const ADMIN_ACTION_LABELS = [
     'restore_note'     => '恢復共筆',
     'hide_review'      => '隱藏評價',
     'unhide_review'    => '取消隱藏評價',
-    'resolve_report'  => '檢舉成立',
-    'dismiss_report' => '檢舉不成立',
-    'approve_appeal'  => '申訴成立',
-    'reject_appeal'  => '申訴駁回',
+    'resolve_report'   => '檢舉成立',
+    'dismiss_report'   => '檢舉不成立',
+    'approve_appeal'   => '申訴成立',
+    'reject_appeal'    => '申訴駁回',
     'setup_admin'      => '建立管理員',
 ];
 

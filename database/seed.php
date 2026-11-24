@@ -123,7 +123,7 @@ if (!function_exists('db_insert')) {
             // source 只能是 google/openlibrary/none；示範書目標成 google 以便上架頁帶入（實際上是假資料）
             db_exec(
                 "INSERT INTO isbn_cache (isbn13, found, title, authors, publisher, published_date, cover_url, source, fetched_at)
-                 VALUES (?, 1, ?, ?, ?, ?, NULL, 'google', NOW())",
+                 VALUES (?, 1, ?, ?, ?, ?, NULL, 'demo', NOW())",
                 [$isbn, $title, $authors, $publisher, $year]
             );
         }
@@ -209,7 +209,7 @@ if (!function_exists('db_insert')) {
                                        suggested_low, suggested_high, suggested_method, created_at, updated_at)
                  VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [$seller['id'], $book['isbn'], $book['title'], $book['authors'], $book['publisher'], $book['edition'],
-                 $i % 5 === 4 ? 'manual' : 'google', $book['course'], $book['professor'], $seller['school'],
+                 $i % 5 === 4 ? 'manual' : 'demo', $book['course'], $book['professor'], $seller['school'],
                  $cond, $hasNotes, $price, $original, $description, $methods, $meet, $status,
                  $s['low'], $s['high'], $s['method'] === 'none' ? null : $s['method'], $ago($createdAgo), $ago($createdAgo)]
             );

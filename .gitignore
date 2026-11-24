@@ -6,3 +6,7 @@ storage/backups/*
 !storage/backups/.gitkeep
 storage/sessions/*
 !storage/sessions/.gitkeep
+
+# k6 壓測執行時產生的帳號清單與原始輸出（結果整理在 docs/壓測報告.md）
+tests/k6/data/
+tests/k6/results/

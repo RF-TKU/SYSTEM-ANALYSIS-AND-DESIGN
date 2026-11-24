@@ -699,3 +699,41 @@ test('AC-ADM-15 後台與檢舉／申訴頁在有資料時正常顯示（無 PHP
     $c->get('admin/report.php', ['id' => 999999]);
     assert_status(404, $c);
 });
+
+test('AC-ADM-16 違規下架商品時，同一交易取消該商品所有待確認／已確認訂單並通知買家', function () {
+    $seller = make_user();
+    $b1 = make_user();
+    $b2 = make_user();
+    $b3 = make_user();
+    $p = make_product((int)$seller['id'], ['status' => 'reserved']);
+    $pending = make_order($p, (int)$b1['id'], 'pending');
+    $confirmed = make_order($p, (int)$b2['id'], 'confirmed');
+    $done = make_order($p, (int)$b3['id'], 'completed');
+    $admin = make_admin();
+    $c = login_as($admin);
+    $c->post('admin/listings.php', ['action' => 'takedown', 'product_id' => (string)$p['id'], 'reason' => '盜版影印書']);
+    assert_contains('已違規下架', $c->body);
+    assert_eq('taken_down', db_value('SELECT status FROM products WHERE id = ?', [(int)$p['id']]), '商品狀態由 admin 設為 taken_down');
+    foreach ([$pending, $confirmed] as $o) {
+        $row = db_one('SELECT status, cancelled_by, cancel_reason FROM orders WHERE id = ?', [(int)$o['id']]);
+        assert_eq('cancelled', $row['status'], '進行中訂單應取消');
+        assert_eq((int)$admin['id'], (int)$row['cancelled_by']);
+        assert_contains('下架', (string)$row['cancel_reason']);
+    }
+    assert_eq('completed', db_value('SELECT status FROM orders WHERE id = ?', [(int)$done['id']]), '已完成訂單不受影響');
+    assert_eq(1, adm_t_notif_count((int)$b1['id'], 'order_cancelled'));
+    assert_eq(1, adm_t_notif_count((int)$b2['id'], 'order_cancelled'));
+    assert_eq(0, adm_t_notif_count((int)$b3['id'], 'order_cancelled'));
+    assert_contains('取消進行中訂單 2 筆', (string)db_value("SELECT detail FROM admin_logs WHERE action = 'takedown_product' AND target_id = ?", [(int)$p['id']]));
+
+    // 透過檢舉成立下架也一樣會取消
+    $p2 = make_product((int)$seller['id']);
+    $o2 = make_order($p2, (int)$b1['id'], 'pending');
+    $rc = login_as($b2);
+    $rc->post('report.php?type=product&id=' . $p2['id'], ['reason' => 'infringement', 'detail' => ADM_T_DETAIL], false);
+    $rid = (int)db_value("SELECT id FROM reports WHERE reporter_id = ? AND target_type = 'product' AND target_id = ?", [(int)$b2['id'], (int)$p2['id']]);
+    $c->post('admin/report.php?id=' . $rid, ['decision' => 'resolved', 'action' => 'takedown', 'admin_note' => '確認盜版']);
+    assert_eq('taken_down', db_value('SELECT status FROM products WHERE id = ?', [(int)$p2['id']]));
+    assert_eq('cancelled', db_value('SELECT status FROM orders WHERE id = ?', [(int)$o2['id']]));
+    assert_eq(1, adm_t_log_count('resolve_report', 'report', $rid));
+});

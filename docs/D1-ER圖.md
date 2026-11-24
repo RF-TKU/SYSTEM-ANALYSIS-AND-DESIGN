@@ -391,14 +391,18 @@ stateDiagram-v2
     available --> removed : 賣家自行下架
     removed --> available : 賣家重新上架
     available --> taken_down : 管理員違規下架
+    reserved --> taken_down : 管理員違規下架
+    removed --> taken_down : 管理員違規下架
+    taken_down --> available : 下架申訴成立（管理員恢復）
     sold --> [*]
 ```
 
 | 轉換 | 負責模組 |
 |---|---|
-| 上架、自行下架、重新上架 | listings（重新上架時也會觸發願望清單媒合通知） |
+| 上架、自行下架、重新上架 | listings（重新上架時也會觸發願望清單媒合通知）；交易中、已售出、違規下架的商品不可編輯 |
 | `available` → `reserved` → `sold`／回到 `available` | orders |
-| → `taken_down` | admin（檢舉成立的處置）；其他狀態是否可直接違規下架、申訴成立後是否恢復，依 admin 模組實作為準 |
+| → `taken_down` | admin（`admin_product_takedown_tx()`）：除已是 `taken_down` 外，任何狀態（含 `sold`）都可違規下架；未結束的訂單會被取消並通知買家 |
+| `taken_down` → `available` | admin（`admin_product_restore_tx()`）：下架申訴成立時恢復 |
 
 ### 4.2 orders.status（訂單）
 
@@ -410,14 +414,14 @@ stateDiagram-v2
     state "cancelled 已取消" as cancelled
     [*] --> pending : 買家下單
     pending --> confirmed : 賣家確認（商品改為 reserved）
-    pending --> cancelled : 買家或賣家取消
+    pending --> cancelled : 買家取消或賣家婉拒
     confirmed --> completed : 交易完成（商品改為 sold，寫入 price_records）
     confirmed --> cancelled : 取消（商品改回 available）
     completed --> [*] : 雙方可評價
     cancelled --> [*] : 雙方可評價
 ```
 
-只有 `completed` 與 `cancelled` 的訂單可以評價（A8）。同一商品被確認一筆訂單後，其他待確認訂單的處理方式依 orders 模組實作為準。
+只有 `completed` 與 `cancelled` 的訂單可以評價（A8）。賣家確認其中一筆訂單時，同一商品其他待確認的訂單會自動取消並通知買家；取消訂單須填寫原因。只有賣家能執行「確認訂單」，不合法的狀態轉換會回錯誤訊息。
 
 ### 4.3 notes.status（共筆）
 
@@ -431,10 +435,12 @@ stateDiagram-v2
     active --> hidden : 被檢舉（立即自動隱藏）
     hidden --> active : 管理員審查，檢舉不成立
     hidden --> taken_down : 管理員審查，檢舉成立
+    active --> taken_down : 管理員直接下架
+    taken_down --> active : 下架申訴成立
     active --> removed : 作者刪除
 ```
 
-依部署決策 #6「有人檢舉就下架」，共筆一被檢舉即由 `report.php` 改為 `hidden`，管理員須在 2 個工作日內審查（A8）。作者可對 `taken_down` 提出下架申訴（`appeal.php?type=takedown&related_id={id}`）。
+依部署決策 #6「有人檢舉就下架」，共筆一被檢舉即由 `report.php` 改為 `hidden`，管理員須在 2 個工作日內審查（A8，後台以 `REPORT_SLA_BUSINESS_DAYS = 2` 標示逾期）。檢舉不成立時，若該共筆沒有其他待處理檢舉才恢復 `active`。作者可對 `taken_down` 提出下架申訴（`appeal.php?type=takedown&related_id={id}`）。
 
 ### 4.4 reports.status（檢舉）
 
@@ -462,7 +468,7 @@ stateDiagram-v2
     pending --> rejected : 管理員駁回
 ```
 
-申訴結果屬「重要通知」，以 Email 與站內通知告知申訴人（ARCHITECTURE.md §3-7）。
+申訴結果一律以站內通知（`appeal_result`）告知；**封鎖申訴**的結果另寄 Email（被封鎖者無法登入看站內通知）。核准封鎖申訴時解除封鎖；核准下架申訴時恢復內容（共筆改回 `active`、商品由 `taken_down` 改回 `available`）。
 
 ### 4.6 users 帳號狀態（補充）
 

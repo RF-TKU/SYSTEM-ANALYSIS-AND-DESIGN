@@ -44,7 +44,7 @@
 | 後端 | 原生 PHP＋PDO 預處理語句 | 不使用框架；共用函式放在 `src/`，每個頁面一個 `.php` 檔 |
 | 前端 | HTML＋CSS＋原生 JavaScript | 響應式網頁（手機寬度 360px 可操作），CSP 禁止 inline script |
 | 寄信 | PHPMailer＋Gmail SMTP（587／STARTTLS／應用程式密碼） | 開發與壓測用 `MAIL_DRIVER=log` 只寫紀錄檔 |
-| 書目 API | Google Books → Open Library | 查詢結果快取在 `isbn_cache` 資料表 |
+| 書目 API | Google Books → Open Library | 查詢結果快取在 `isbn_cache` 資料表；可選用免費的 `GOOGLE_BOOKS_API_KEY` |
 | 測試 | 自製驗收測試執行器 `tests/run.php`；壓測用 k6 | 不需 PHPUnit；結果存於 `storage/logs/` |
 | 版本控管 | GitHub 私有版本庫＋GitHub Projects＋GitHub Issues | 功能分支開發，合併前至少一位非作者審查（B1） |
 
@@ -52,45 +52,46 @@
 
 ## 目錄結構
 
-標示「（規劃中）」的檔案由其他模組開發中，檔名依 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 第 5 節約定。
+各檔案的負責模組見 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 第 5 節。
 
 ```
 textbook-exchange/
 ├─ public/                 網站根目錄（文件根目錄請指向這裡）
-│  ├─ index.php            首頁
-│  ├─ register.php         註冊
-│  ├─ verify-email.php     信箱驗證
-│  ├─ login.php            登入（第一步：信箱＋密碼）
-│  ├─ login-otp.php        登入（第二步：信箱一次性驗證碼）
-│  ├─ logout.php           登出（只接受 POST）
-│  ├─ notifications.php    站內通知
-│  ├─ terms.php            使用規範與上架聲明
-│  ├─ search.php、sell.php、listing.php …   上架／搜尋／願望清單（規劃中）
-│  ├─ order-new.php、order.php、review.php、user.php …   訂單／評價／公開個人頁（規劃中）
-│  ├─ report.php、appeal.php、admin-setup.php   檢舉／申訴／管理員建立頁（規劃中）
-│  ├─ notes.php、note.php …   共筆（規劃中）
-│  ├─ profile.php、forgot-password.php …   帳號設定（規劃中）
-│  ├─ admin/               管理員後台（規劃中）
-│  ├─ api/                 JSON 端點 isbn.php、price.php（規劃中）
-│  └─ assets/css、assets/js   app.css、app.js 為全站共用
+│  ├─ index.php            首頁（最新上架、熱門課程、最新共筆）
+│  ├─ register.php、verify-email.php      註冊、信箱驗證
+│  ├─ login.php、login-otp.php、logout.php   登入（信箱＋密碼 → 信箱一次性驗證碼）、登出
+│  ├─ profile.php、forgot-password.php、reset-password.php   帳號設定、忘記密碼
+│  ├─ search.php、sell.php、listing.php、listing-edit.php、my-listings.php、wishlist.php   找書、上架、願望清單
+│  ├─ order-new.php、orders.php、order.php、review.php、user.php   訂單、留言、評價、公開個人頁
+│  ├─ notes.php、note.php、note-new.php、note-edit.php   共筆
+│  ├─ report.php、appeal.php   檢舉、申訴
+│  ├─ notifications.php、terms.php   站內通知、使用規範
+│  ├─ admin-setup.php      一次性管理員建立頁（建立後必須刪除）
+│  ├─ admin/               管理後台：index、users、user、reports、report、listings、notes、reviews、appeals、logs
+│  ├─ api/                 JSON 端點：isbn.php（書目帶入）、price.php（價格建議）
+│  └─ assets/css、assets/js   app.css、app.js 為全站共用，另有各模組的 css／js
 ├─ src/                    共用程式（禁止從網址直接存取）
 │  ├─ bootstrap.php        每頁第一行載入：設定、Session、CSRF、安全標頭、PHPMailer
 │  ├─ config.php           env()：環境變數 > .env > 預設值
 │  ├─ db.php               PDO 包裝：db_one()、db_all()、db_exec()、db_insert()、db_transaction()
+│  ├─ isbn.php、listings.php、orders.php、reviews.php、reports.php、admin.php、notes.php、account.php   各模組領域函式
 │  ├─ auth.php、otp.php、csrf.php、mailer.php、notify.php、validation.php、helpers.php、labels.php、layout.php
 │  ├─ price.php            價格建議（跨模組介面）
 │  └─ db_admin.php         重建資料庫用（只給 CLI 工具使用）
 ├─ database/
 │  ├─ schema.sql           完整資料表結構（15 張表）
-│  └─ seed.php             示範資料（規劃中）
+│  └─ seed.php             示範資料（全部為假資料，含模擬成交紀錄）
 ├─ scripts/
 │  ├─ reset_db.php         重建資料庫（可加 --seed）
-│  └─ backup.ps1、restore.ps1、isbn_batch_test.php、price_backtest.php …（規劃中）
+│  ├─ backup.ps1、restore.ps1（另有 backup.sh、restore.sh）   備份與還原
+│  ├─ isbn_batch_test.php、isbn_sample_30.txt   G2 ISBN 批次帶入測試
+│  ├─ price_backtest.php   G3 價格建議回測
+│  └─ loadtest_prepare.php 壓測帳號與資料準備
 ├─ tests/
 │  ├─ run.php              驗收測試執行器
 │  ├─ lib/testlib.php      測試工具函式
-│  ├─ acceptance/*_test.php   各模組驗收測試
-│  └─ k6/                  壓測腳本（規劃中）
+│  ├─ acceptance/*_test.php   各模組驗收測試（auth、account、listings、orders、admin、notes_price）
+│  └─ k6/                  壓測腳本 loadtest.js 與資料、結果
 ├─ docs/                   專案文件（見下方文件索引）
 ├─ storage/
 │  ├─ logs/                紀錄檔（app.log、mail.log、測試結果）— 不提交
@@ -130,6 +131,7 @@ copy .env.example .env
 | `DB_NAME` | `textbook_exchange` |
 | `APP_KEY` | 32 字以上亂數，可用 `php -r "echo bin2hex(random_bytes(32));"` 產生 |
 | `MAIL_DRIVER` | `log`（驗證碼寫入 `storage/logs/mail.log`，不真的寄信） |
+| `GOOGLE_BOOKS_API_KEY` | 選填；不填時使用免金鑰端點（全球共用額度，常回 429，此時改由 Open Library 帶入） |
 
 ### 3. 建立資料庫並匯入結構
 
@@ -145,7 +147,9 @@ php scripts/reset_db.php
 php scripts/reset_db.php --seed
 ```
 
-會重建資料庫並執行 `database/seed.php`（由共筆／價格建議模組提供）。示範資料中的成交紀錄屬**模擬資料**，報告引用時須標明。
+會重建資料庫並執行 `database/seed.php`：建立 12 個示範帳號（含一個**示範管理員**與一個已封鎖帳號，信箱皆為 `@demo.edu.tw` 假信箱）、30 本書目、40 筆商品，以及訂單、評價、共筆、檢舉與申訴；執行完畢會在畫面列出示範帳號與密碼。示範成交紀錄（`price_records.source = simulated`）屬**模擬資料**，報告引用時須標明。
+
+> 匯入示範資料後已經有管理員，`admin-setup.php` 會拒絕再建立；第 6 步只在不使用示範資料的部署才需要。
 
 ### 5. 啟動網站
 
@@ -210,6 +214,7 @@ php tests/run.php --db=tx_test --port=8100
 | [docs/壓測報告.md](docs/壓測報告.md) | k6 模擬 50 人同時操作的結果 | D2 | 撰寫中（帳號／維運模組） |
 | [docs/備份還原演練紀錄.md](docs/備份還原演練紀錄.md) | mysqldump 備份與還原演練紀錄 | D3 | 撰寫中（帳號／維運模組） |
 | [docs/章程修訂建議.md](docs/章程修訂建議.md) | 依部署決策需修改的章程段落與待決事項 | — | 已完成（待組內確認） |
+| [docs/開發進度與接續說明.md](docs/開發進度與接續說明.md) | 各模組進度與整合待辦（開發內部用） | — | lead 持續更新 |
 | [docs/結案紀錄.md](docs/結案紀錄.md) | A9 結案條件檢核、交接清單 | D3 | 待結案時補 |
 
 D1 的介面原型（Figma）不放在版本庫，請見共用雲端硬碟「二手書媒合專案」資料夾。
