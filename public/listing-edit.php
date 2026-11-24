@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../src/bootstrap.php';
 require_once __DIR__ . '/../src/listings.php';
+require_once __DIR__ . '/../src/orders.php';   // order_cancel_open_for_product()
 
 $user = require_login();
 $id = input_int('id');
@@ -22,8 +23,20 @@ if (is_post()) {
     $action = input('action', 'save');
 
     if ($action === 'remove') {
-        $n = db_exec("UPDATE products SET status = 'removed' WHERE id = ? AND seller_id = ? AND status = 'available'", [$id, $uid]);
-        flash($n ? 'success' : 'error', $n ? '已下架，其他人將看不到這本書。' : '只有「上架中」的商品可以自行下架。');
+        // 同一個交易：鎖定商品 → 改為 removed → 取消該商品所有 pending／confirmed 訂單並通知買家（orders 模組介面）
+        [$n, $cancelled] = db_transaction(function () use ($id, $uid): array {
+            $status = db_value('SELECT status FROM products WHERE id = ? AND seller_id = ? FOR UPDATE', [$id, $uid]);
+            if ($status !== 'available') {
+                return [0, 0];
+            }
+            db_exec("UPDATE products SET status = 'removed' WHERE id = ? AND seller_id = ? AND status = 'available'", [$id, $uid]);
+            return [1, order_cancel_open_for_product($id, '賣家已下架商品', $uid)];
+        });
+        if ($n) {
+            flash('success', '已下架，其他人將看不到這本書。' . ($cancelled > 0 ? "已取消 {$cancelled} 筆待確認的訂單並通知買家。" : ''));
+        } else {
+            flash('error', '只有「上架中」的商品可以自行下架。');
+        }
         redirect('listing.php?id=' . $id);
     }
 

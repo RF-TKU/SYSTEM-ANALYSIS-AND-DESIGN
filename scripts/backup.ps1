@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   以 mysqldump 備份網站資料庫（A9 備份還原演練）。Windows PowerShell 5.1 與 PowerShell 7 皆可執行。
 
@@ -212,7 +212,7 @@ $sw.Stop()
 if ($result.ExitCode -ne 0) {
     Remove-Item -LiteralPath $outFile -Force -ErrorAction SilentlyContinue
     Write-History $OutDir ("{0}`tBACKUP`tFAILED`t{1}`texit={2}`t{3}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Database, $result.ExitCode, $result.StdErr)
-    Write-Error "mysqldump 失敗（exit $($result.ExitCode)）：$($result.StdErr)"
+    Write-Error "mysqldump 失敗（exit $($result.ExitCode)）：$($result.StdErr)" -ErrorAction Continue
     exit 1
 }
 if ($result.StdErr -ne '') { Write-Warning $result.StdErr }
@@ -228,7 +228,7 @@ try {
     $tail = [System.Text.Encoding]::UTF8.GetString($buf)
 } finally { $fs.Dispose() }
 if ($tail -notmatch 'Dump completed') {
-    Write-Error "備份檔結尾沒有「Dump completed」，檔案可能不完整：$outFile"
+    Write-Error "備份檔結尾沒有「Dump completed」，檔案可能不完整：$outFile" -ErrorAction Continue
     exit 1
 }
 

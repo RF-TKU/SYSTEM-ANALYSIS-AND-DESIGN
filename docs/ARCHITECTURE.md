@@ -101,10 +101,10 @@ users、email_codes、login_attempts、isbn_cache、products、notes、wishlists
 
 ## 7. 本機執行與測試
 
-可攜式執行環境（僅開發測試用，在 Claude 的暫存資料夾）：
+可攜式執行環境（僅開發測試用，位於 C:/Users/user/textbook-dev-runtime，不在版本庫內；說明見該資料夾的 README.txt）：
 ```
-PHP  = C:/Users/user/AppData/Local/Temp/claude/fa05a2b70b86759c/d14d3dc3-ea5e-4b97-bd36-9717bd8b3202/scratchpad/runtime/php/php.exe
-MySQL 8.4 已在 127.0.0.1:3307 執行（root、無密碼）；mysql.exe / mysqldump.exe 在 runtime/mysql/bin/
+PHP  = C:/Users/user/textbook-dev-runtime/php/php.exe
+MySQL 8.4 在 127.0.0.1:3307（root、無密碼）；開機後先執行 start-mysql.cmd，關機前執行 stop-mysql.cmd；mysql.exe / mysqldump.exe 在 mysql/bin/
 ```
 - 跑測試（每個模組用自己的資料庫名稱與埠，避免互相干擾）：
   `"$PHP" tests/run.php --db=tx_<模組> --port=<埠> [--filter=<檔名關鍵字>] [--seed]`

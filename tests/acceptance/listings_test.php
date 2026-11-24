@@ -324,17 +324,26 @@ test('AC-LST-09 賣家可編輯 ISBN 以外的欄位；改書名後來源變手�
     }
 });
 
-test('AC-LST-10 賣家下架與重新上架；重新上架觸發願望清單通知', function () {
+test('AC-LST-10 賣家下架（同時取消待確認訂單並通知買家）與重新上架（觸發願望清單通知）', function () {
     $seller = make_user();
     $buyer = make_user();
+    $orderer = make_user();
     $c = login_as($seller);
     $isbn = lst_isbn();
     $p = make_product((int)$seller['id'], ['isbn13' => $isbn, 'title' => '下架測試書']);
     db_insert('INSERT INTO wishlists (user_id, isbn13, title_hint) VALUES (?, ?, ?)', [(int)$buyer['id'], $isbn, '下架測試書']);
+    $order = make_order($p, (int)$orderer['id'], 'pending');
+    $done = make_order($p, (int)$orderer['id'], 'cancelled');
 
     $c->post('listing-edit.php?id=' . (int)$p['id'], ['action' => 'remove']);
     assert_eq('removed', db_value('SELECT status FROM products WHERE id = ?', [(int)$p['id']]));
     assert_contains('已下架', $c->body);
+    assert_contains('已取消 1 筆待確認的訂單', $c->body);
+    $o = db_one('SELECT * FROM orders WHERE id = ?', [(int)$order['id']]);
+    assert_eq('cancelled', $o['status'], '下架時應取消待確認訂單');
+    assert_eq((int)$seller['id'], (int)$o['cancelled_by']);
+    assert_eq(1, (int)db_value("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = 'order_cancelled'", [(int)$orderer['id']]), '應通知買家訂單取消');
+    assert_eq('cancelled', db_value('SELECT status FROM orders WHERE id = ?', [(int)$done['id']]));
     $anon = new TestClient();
     $anon->get('search.php', ['q' => $isbn]);
     assert_not_contains(lst_link((int)$p['id']), $anon->body);
@@ -657,6 +666,10 @@ test('AC-ISBN-03 書目 API 中斷時回傳 null 但不寫入「查無」快取�
     assert_true(isbn_lookup('not-an-isbn') === null);
     assert_eq('https://books.google.com/x.jpg', isbn_https('http://books.google.com/x.jpg'));
     assert_true(isbn_https('javascript:alert(1)') === null);
+    // 中文書但書目資料庫回傳拼音書名 → 提醒賣家修正（A8：書目帶入錯誤）
+    assert_true(isbn_title_needs_review('9789571447759', 'Kuai ji xue'));
+    assert_false(isbn_title_needs_review('9789571447759', '會計學'));
+    assert_false(isbn_title_needs_review('9780133970777', 'Fundamentals of Database Systems'));
 });
 
 test('AC-LST-16 首頁顯示最新上架、熱門課程、最新共筆與快速連結；我的上架依狀態分組', function () {

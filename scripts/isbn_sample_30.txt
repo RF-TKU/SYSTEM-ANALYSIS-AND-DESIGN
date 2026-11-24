@@ -1,0 +1,42 @@
+# G2 ISBN 自動帶入測試：範例清單（30 本大學常見教科書，中英文混合）
+# 用法：php scripts/isbn_batch_test.php scripts/isbn_sample_30.txt [--no-cache]
+#
+# 格式：每行一個 ISBN（10 碼或 13 碼，可含連字號），# 之後為註解（書名僅供人工核對，不會被程式讀取）。
+# 注意：這只是開發用的範例清單。正式驗收請由非開發者改用「學校指定書單」建立新的清單檔再執行。
+# 中文書 ISBN 取自 Open Library 公開目錄，因此偏向「查得到」；學校書單中的中文教科書命中率可能明顯較低。
+
+# ---- 英文原文書（18 本）----
+9780133970777   # Fundamentals of Database Systems 7e（Elmasri）
+9780073523323   # Database System Concepts 6e（Silberschatz）
+0-262-03384-4   # Introduction to Algorithms 3e（CLRS）— ISBN-10 含連字號
+9781118063330   # Operating System Concepts 9e（Silberschatz）
+9780134610993   # Artificial Intelligence: A Modern Approach 4e
+978-0-13-359414-0 # Computer Networking: A Top-Down Approach 7e（Kurose）— 含連字號
+9780124077263   # Computer Organization and Design 5e（Patterson & Hennessy）
+9781285741550   # Calculus: Early Transcendentals 8e（Stewart）
+9780134093413   # Campbell Biology 11e
+9781305585126   # Principles of Economics 8e（Mankiw）
+9780133856460   # Marketing Management 15e（Kotler）
+9781118230718   # Fundamentals of Physics 10e（Halliday）
+9780980232776   # Introduction to Linear Algebra 5e（Strang）
+9780134103983   # Organizational Behavior 17e（Robbins）
+9780133591620   # Modern Operating Systems 4e（Tanenbaum）
+9780078022128   # Software Engineering: A Practitioner's Approach 8e（Pressman）
+9780470458365   # Advanced Engineering Mathematics 10e（Kreyszig）
+9781305270107   # Introductory Econometrics 6e（Wooldridge）
+
+# ---- 簡體中文譯本（3 本）----
+9787111407010   # 算法导论 第3版（机械工业出版社）
+9787111544937   # 深入理解计算机系统 第3版（机械工业出版社）
+9787111375296   # 数据库系统概念 第6版（机械工业出版社）
+
+# ---- 台灣出版的繁體中文教科書（9 本）----
+9789571447759   # 會計學（三民書局）
+9789579325349   # 成本會計學（華泰）
+9789864216765   # 資料結構（碁峰）
+9789864342365   # 圖解資料結構（博碩）
+9789574422456   # 最新計算機概論 2006（旗標）
+9789866507106   # 電路學（滄海）
+9789571201436   # 數理統計問題詳解（曉園）
+9789579926614   # 企業研究方法（華泰）
+9789576360909   # 初等微積分（Lang 中譯）

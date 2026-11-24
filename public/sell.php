@@ -24,7 +24,9 @@ if (is_post()) {
                 $form['title'] = $r['book']['title'];
                 $form['authors'] = $r['book']['authors'];
                 $form['publisher'] = $r['book']['publisher'];
-                $lookupMsg = ['type' => 'success', 'text' => '已從 ' . isbn_source_label($r['book']['source']) . ' 帶入書目資料，請對照實體書確認書名、封面與版次。'];
+                $lookupMsg = isbn_title_needs_review($isbn, $r['book']['title'])
+                    ? ['type' => 'warning', 'text' => '已從 ' . isbn_source_label($r['book']['source']) . ' 帶入書目資料，但書名是羅馬拼音，請改成實體書上的中文書名，並確認封面與版次。']
+                    : ['type' => 'success', 'text' => '已從 ' . isbn_source_label($r['book']['source']) . ' 帶入書目資料，請對照實體書確認書名、封面與版次。'];
             } elseif ($r['status'] === 'error') {
                 $lookupMsg = ['type' => 'warning', 'text' => '書目查詢服務暫時無法連線，請手動填寫書名、作者等資料（仍可正常上架）。'];
             } else {

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../src/bootstrap.php';
 require_once __DIR__ . '/../src/listings.php';
+require_once __DIR__ . '/../src/reviews.php';   // user_rating_summary()（orders 模組）
 
 $viewer = current_user();
 $id = input_int('id');
@@ -13,7 +14,7 @@ if ($p === null || !listing_can_view($p, $viewer)) {
 $isOwner = $viewer !== null && (int)$viewer['id'] === (int)$p['seller_id'];
 $isAdmin = $viewer !== null && $viewer['role'] === 'admin';
 $status = (string)$p['status'];
-$rating = listing_seller_rating((int)$p['seller_id']);
+$rating = user_rating_summary((int)$p['seller_id']);   // 不含被隱藏的評價
 $others = listing_other_sellers((string)$p['isbn13'], (int)$p['id']);
 $isbn10 = isbn13_to_10((string)$p['isbn13']);
 $inWishlist = $viewer && !$isOwner

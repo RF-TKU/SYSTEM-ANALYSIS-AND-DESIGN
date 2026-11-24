@@ -34,6 +34,7 @@ if ($r['book'] !== null) {
     $book = $r['book'];
     $book['isbn10'] = isbn13_to_10($isbn);
     $book['source_label'] = isbn_source_label($book['source']);
+    $book['needs_review'] = isbn_title_needs_review($isbn, $book['title']); // 中文書但書名是拼音
     json_response(['ok' => true, 'book' => $book]);
 }
 if ($r['status'] === 'error') {

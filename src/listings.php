@@ -133,13 +133,6 @@ function listing_other_sellers(string $isbn13, int $excludeId, int $limit = 20):
     );
 }
 
-/** 賣家平均評價（不含被隱藏的評價） */
-function listing_seller_rating(int $userId): array
-{
-    $row = db_one('SELECT AVG(rating) AS avg_rating, COUNT(*) AS cnt FROM reviews WHERE reviewee_id = ? AND is_hidden = 0', [$userId]);
-    $cnt = (int)($row['cnt'] ?? 0);
-    return ['avg' => $cnt > 0 ? round((float)$row['avg_rating'], 1) : null, 'count' => $cnt];
-}
 
 /* ------------------------------------------------------------------ */
 /* 搜尋                                                                */

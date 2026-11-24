@@ -134,7 +134,7 @@ function price_suggest_from_records(array $records, string $condition, ?int $ori
     if ($originalPrice !== null) {
         $why = $n === 0 ? "尚無歷史成交資料" : "歷史資料僅 {$n} 筆，不足 {$min} 筆";
         return price_build_range($originalPrice * $target, PRICE_MAX_SPREAD, PRICE_MAX_SPREAD, PRICE_MAX_SPREAD, 'rule', $n,
-            "規則估算（{$why}）：原價 NT$ " . number_format($originalPrice) . " × 書況係數 {$target}（" . CONDITION_LABELS[$condition] . '）');
+            "規則估算（{$why}）：原價 NT$ " . number_format($originalPrice) . ' × 「' . CONDITION_LABELS[$condition] . "」係數 {$target}，區間 ±15%");
     }
     if ($n > 0) {
         return price_build_range(price_quantile($converted, 0.5), PRICE_MAX_SPREAD, PRICE_MAX_SPREAD, PRICE_MAX_SPREAD, 'rule', $n,

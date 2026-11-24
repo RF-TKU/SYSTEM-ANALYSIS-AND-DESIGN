@@ -103,7 +103,7 @@ render_header($f['q'] !== '' ? '搜尋：' . $f['q'] : '找書', ['css' => ['lis
     <p class="small muted">以 ISBN 精確搜尋：<?= e($isbn) ?><?= ($isbn10 = isbn13_to_10($isbn)) ? '（ISBN-10：' . e($isbn10) . '）' : '' ?></p>
     <?php if ($bookInfo): ?><p><strong><?= e($bookInfo['title']) ?></strong> <span class="muted small"><?= e($bookInfo['authors']) ?></span></p><?php endif; ?>
     <?php if ($result['summary']): ?>
-      <p class="lst-summary-line">共 <strong><?= (int)$result['summary']['sellers'] ?></strong> 位賣家，價格 <strong><?= e(format_price($result['summary']['min'])) ?><?= $result['summary']['max'] !== $result['summary']['min'] ? '–' . e(number_format($result['summary']['max'])) : '' ?></strong></p>
+      <p class="lst-summary-line"><strong>共 <?= (int)$result['summary']['sellers'] ?> 位賣家</strong>，價格 <strong><?= e(format_price($result['summary']['min'])) ?><?= $result['summary']['max'] !== $result['summary']['min'] ? '–' . e(number_format($result['summary']['max'])) : '' ?></strong></p>
     <?php endif; ?>
   </section>
 <?php endif; ?>

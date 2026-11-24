@@ -69,7 +69,7 @@ if ($blockedMessage === null && is_post()) {
                     "INSERT INTO users (email, password_hash, nickname, school, role, email_verified_at) VALUES (?, ?, ?, ?, 'admin', NULL)",
                     [$form['email'], password_hash($password, PASSWORD_DEFAULT), $form['nickname'], $form['school']]
                 );
-                admin_log($id, 'admin_setup', 'user', $id, '以 admin-setup.php 建立管理員帳號（IP ' . client_ip() . '）');
+                admin_log($id, 'setup_admin', 'user', $id, '以 admin-setup.php 建立管理員帳號（IP ' . client_ip() . '）');
                 return $id;
             });
         } catch (AdminActionError $ex) {

@@ -11,6 +11,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/reports.php';
+require_once __DIR__ . '/orders.php';   // order_cancel_open_for_product()：商品違規下架時取消進行中訂單
 
 const REPORT_REVIEW_THRESHOLD = 3;      // 成立＋未處理檢舉累計達 3 件 → 待審查使用者
 const REPORT_SLA_BUSINESS_DAYS = 2;     // 管理員 2 個工作日內審查（章程 A8）
@@ -28,20 +29,20 @@ const REPORT_ACTION_LABELS = [
 ];
 
 const ADMIN_ACTION_LABELS = [
-    'user_block'       => '封鎖使用者',
-    'user_unblock'     => '解除封鎖',
-    'user_warn'        => '警告使用者',
-    'product_takedown' => '商品違規下架',
-    'product_restore'  => '恢復商品',
-    'note_takedown'    => '共筆違規下架',
-    'note_restore'     => '恢復共筆',
-    'review_hide'      => '隱藏評價',
-    'review_unhide'    => '取消隱藏評價',
-    'report_resolved'  => '檢舉成立',
-    'report_dismissed' => '檢舉不成立',
-    'appeal_approved'  => '申訴成立',
-    'appeal_rejected'  => '申訴駁回',
-    'admin_setup'      => '建立管理員',
+    'block_user'       => '封鎖使用者',
+    'unblock_user'     => '解除封鎖',
+    'warn_user'        => '警告使用者',
+    'takedown_product' => '商品違規下架',
+    'restore_product'  => '恢復商品',
+    'takedown_note'    => '共筆違規下架',
+    'restore_note'     => '恢復共筆',
+    'hide_review'      => '隱藏評價',
+    'unhide_review'    => '取消隱藏評價',
+    'resolve_report'  => '檢舉成立',
+    'dismiss_report' => '檢舉不成立',
+    'approve_appeal'  => '申訴成立',
+    'reject_appeal'  => '申訴駁回',
+    'setup_admin'      => '建立管理員',
 ];
 
 /** 後台操作的業務錯誤（訊息直接顯示給管理員） */
@@ -120,6 +121,15 @@ function admin_like(string $q): string
     return '%' . addcslashes($q, '%_\\') . '%';
 }
 
+/** 必填文字欄位檢查：空白時回「請填寫…」，否則檢查長度 */
+function admin_text_problem(string $value, string $field, int $max, int $min = 2): ?string
+{
+    if ($value === '') {
+        return "請填寫{$field}";
+    }
+    return length_problem($value, $field, $min, $max);
+}
+
 function admin_exists(): bool
 {
     return (bool)db_value("SELECT 1 FROM users WHERE role = 'admin' LIMIT 1");
@@ -133,7 +143,7 @@ function admin_exists(): bool
 function admin_block_user_tx(array $admin, int $userId, string $reason, bool $skipIfBlocked = false): bool
 {
     $reason = trim($reason);
-    if ($p = length_problem($reason, '封鎖原因', 2, 200)) {
+    if ($p = admin_text_problem($reason, '封鎖原因', 200)) {
         throw new AdminActionError($p);
     }
     $u = db_one('SELECT id, email, nickname, role, status FROM users WHERE id = ? FOR UPDATE', [$userId]);
@@ -159,7 +169,7 @@ function admin_block_user_tx(array $admin, int $userId, string $reason, bool $sk
     if ($n !== 1) {
         throw new AdminActionError('封鎖失敗，使用者狀態已變更，請重新整理後再試');
     }
-    admin_log((int)$admin['id'], 'user_block', 'user', $userId, '原因：' . $reason);
+    admin_log((int)$admin['id'], 'block_user', 'user', $userId, '原因：' . $reason);
     notify($userId, 'account', '您的帳號已被管理員封鎖（原因：' . str_limit($reason, 80) . '），如有異議可提出申訴。', 'appeal.php');
     admin_defer_mail($u['email'], '【二手書媒合】帳號封鎖通知', admin_mail_body(
         $u['nickname'],
@@ -186,7 +196,7 @@ function admin_unblock_user_tx(array $admin, int $userId, string $note = '', boo
     if ($n !== 1) {
         throw new AdminActionError('解除封鎖失敗，使用者狀態已變更，請重新整理後再試');
     }
-    admin_log((int)$admin['id'], 'user_unblock', 'user', $userId, trim('原封鎖原因：' . ($u['blocked_reason'] ?? '') . ($note !== '' ? '；說明：' . $note : '')));
+    admin_log((int)$admin['id'], 'unblock_user', 'user', $userId, trim('原封鎖原因：' . ($u['blocked_reason'] ?? '') . ($note !== '' ? '；說明：' . $note : '')));
     notify($userId, 'account', '您的帳號已解除封鎖，可以正常使用。', 'index.php');
     if ($mail) {
         admin_defer_mail($u['email'], '【二手書媒合】帳號解除封鎖通知', admin_mail_body(
@@ -211,13 +221,13 @@ function admin_unblock_user(array $admin, int $userId, string $note = ''): void
 function admin_warn_user_tx(array $admin, int $userId, string $message): void
 {
     $message = trim($message);
-    if ($p = length_problem($message, '警告內容', 2, 200)) {
+    if ($p = admin_text_problem($message, '警告內容', 200)) {
         throw new AdminActionError($p);
     }
     if (!db_value('SELECT 1 FROM users WHERE id = ?', [$userId])) {
         throw new AdminActionError('找不到這個使用者');
     }
-    admin_log((int)$admin['id'], 'user_warn', 'user', $userId, $message);
+    admin_log((int)$admin['id'], 'warn_user', 'user', $userId, $message);
     notify($userId, 'account', '管理員警告：' . $message, 'terms.php');
 }
 
@@ -226,7 +236,7 @@ function admin_warn_user_tx(array $admin, int $userId, string $message): void
 function admin_product_takedown_tx(array $admin, int $productId, string $reason): void
 {
     $reason = trim($reason);
-    if ($p = length_problem($reason, '下架原因', 2, 200)) {
+    if ($p = admin_text_problem($reason, '下架原因', 200)) {
         throw new AdminActionError($p);
     }
     $p = db_one('SELECT id, seller_id, title, status FROM products WHERE id = ? FOR UPDATE', [$productId]);
@@ -239,11 +249,13 @@ function admin_product_takedown_tx(array $admin, int $productId, string $reason)
     if (db_exec("UPDATE products SET status = 'taken_down' WHERE id = ? AND status = ?", [$productId, $p['status']]) !== 1) {
         throw new AdminActionError('下架失敗，商品狀態已變更，請重新整理後再試');
     }
-    admin_log((int)$admin['id'], 'product_takedown', 'product', $productId, '原狀態：' . label(PRODUCT_STATUS_LABELS, $p['status']) . '；原因：' . $reason);
+    // 同一交易內取消該商品所有 pending／confirmed 訂單並通知買家（orders 模組介面；先鎖商品再鎖訂單）
+    $cancelled = order_cancel_open_for_product($productId, '商品因違反使用規範已被管理員下架', (int)$admin['id']);
+    admin_log((int)$admin['id'], 'takedown_product', 'product', $productId, '原狀態：' . label(PRODUCT_STATUS_LABELS, $p['status']) . '；原因：' . $reason . ($cancelled > 0 ? '；取消進行中訂單 ' . $cancelled . ' 筆' : ''));
     notify(
         (int)$p['seller_id'],
         'content_takedown',
-        '您的商品《' . str_limit($p['title'], 30) . '》因違反使用規範已被管理員下架（' . str_limit($reason, 60) . '），如有異議可提出申訴。',
+        '您的商品《' . str_limit($p['title'], 30) . '》因違反使用規範已被管理員下架（' . str_limit($reason, 60) . '）' . ($cancelled > 0 ? '，進行中的 ' . $cancelled . ' 筆訂單已取消' : '') . '，如有異議可提出申訴。',
         'appeal.php?type=takedown&related_id=' . $productId
     );
 }
@@ -257,14 +269,14 @@ function admin_product_restore_tx(array $admin, int $productId, string $note = '
     if (db_exec("UPDATE products SET status = 'available' WHERE id = ? AND status = 'taken_down'", [$productId]) !== 1) {
         throw new AdminActionError('只有「違規下架」的商品可以恢復');
     }
-    admin_log((int)$admin['id'], 'product_restore', 'product', $productId, $note);
+    admin_log((int)$admin['id'], 'restore_product', 'product', $productId, $note);
     notify((int)$p['seller_id'], $notifyType, '您的商品《' . str_limit($p['title'], 30) . '》已由管理員恢復上架。', 'listing.php?id=' . $productId);
 }
 
 function admin_note_takedown_tx(array $admin, int $noteId, string $reason): void
 {
     $reason = trim($reason);
-    if ($p = length_problem($reason, '下架原因', 2, 200)) {
+    if ($p = admin_text_problem($reason, '下架原因', 200)) {
         throw new AdminActionError($p);
     }
     $n = db_one('SELECT id, user_id, title, status FROM notes WHERE id = ? FOR UPDATE', [$noteId]);
@@ -277,7 +289,7 @@ function admin_note_takedown_tx(array $admin, int $noteId, string $reason): void
     if (db_exec("UPDATE notes SET status = 'taken_down' WHERE id = ? AND status = ?", [$noteId, $n['status']]) !== 1) {
         throw new AdminActionError('下架失敗，共筆狀態已變更，請重新整理後再試');
     }
-    admin_log((int)$admin['id'], 'note_takedown', 'note', $noteId, '原狀態：' . label(NOTE_STATUS_LABELS, $n['status']) . '；原因：' . $reason);
+    admin_log((int)$admin['id'], 'takedown_note', 'note', $noteId, '原狀態：' . label(NOTE_STATUS_LABELS, $n['status']) . '；原因：' . $reason);
     notify(
         (int)$n['user_id'],
         'content_takedown',
@@ -296,7 +308,7 @@ function admin_note_restore_tx(array $admin, int $noteId, string $note = '', str
         || db_exec('UPDATE notes SET status = \'active\' WHERE id = ? AND status = ?', [$noteId, $n['status']]) !== 1) {
         throw new AdminActionError('只有「檢舉審查中」或「違規下架」的共筆可以恢復');
     }
-    admin_log((int)$admin['id'], 'note_restore', 'note', $noteId, '原狀態：' . label(NOTE_STATUS_LABELS, $n['status']) . ($note !== '' ? '；' . $note : ''));
+    admin_log((int)$admin['id'], 'restore_note', 'note', $noteId, '原狀態：' . label(NOTE_STATUS_LABELS, $n['status']) . ($note !== '' ? '；' . $note : ''));
     notify((int)$n['user_id'], $notifyType, '您的共筆「' . str_limit($n['title'], 30) . '」經管理員審查已恢復公開。', 'note.php?id=' . $noteId);
 }
 
@@ -310,7 +322,7 @@ function admin_review_set_hidden_tx(array $admin, int $reviewId, bool $hidden, s
     if ($n !== 1) {
         throw new AdminActionError($hidden ? '這則評價已經是隱藏狀態' : '這則評價目前沒有被隱藏');
     }
-    admin_log((int)$admin['id'], $hidden ? 'review_hide' : 'review_unhide', 'review', $reviewId, $r['rating'] . ' 星' . ($note !== '' ? '；' . $note : ''));
+    admin_log((int)$admin['id'], $hidden ? 'hide_review' : 'unhide_review', 'review', $reviewId, $r['rating'] . ' 星' . ($note !== '' ? '；' . $note : ''));
     if ($hidden) {
         notify((int)$r['reviewer_id'], 'account', '您給出的一則評價經管理員複查後已被隱藏，不列入對方的平均評價。', null);
     }
@@ -348,7 +360,7 @@ function admin_handle_report(array $admin, int $reportId, string $decision, stri
     if (!in_array($decision, ['resolved', 'dismissed'], true)) {
         throw new AdminActionError('請選擇處理結果（成立或不成立）');
     }
-    if ($p = length_problem($note, '處理說明', 2, 1000)) {
+    if ($p = admin_text_problem($note, '處理說明', 1000)) {
         throw new AdminActionError($p);
     }
     return admin_tx(function () use ($admin, $reportId, $decision, $action, $note, $alsoBlock, $blockReason): string {
@@ -429,7 +441,7 @@ function admin_handle_report(array $admin, int $reportId, string $decision, stri
             throw new AdminActionError('這筆檢舉已經處理過了');
         }
         $summary = label(REPORT_STATUS_LABELS, $decision) . '；處置：' . report_resolution_label($resolution);
-        admin_log($adminId, 'report_' . $decision, 'report', $reportId, $targetText . '；' . $summary . '；說明：' . $note);
+        admin_log($adminId, $decision === 'resolved' ? 'resolve_report' : 'dismiss_report', 'report', $reportId, $targetText . '；' . $summary . '；說明：' . $note);
 
         // 通知檢舉人與被檢舉人
         notify(
@@ -465,7 +477,7 @@ function admin_handle_appeal(array $admin, int $appealId, string $decision, stri
     if (!in_array($decision, ['approved', 'rejected'], true)) {
         throw new AdminActionError('請選擇申訴成立或駁回');
     }
-    if ($p = length_problem($reply, '回覆內容', 2, 1000)) {
+    if ($p = admin_text_problem($reply, '回覆內容', 1000)) {
         throw new AdminActionError($p);
     }
     return admin_tx(function () use ($admin, $appealId, $decision, $reply, $restoreKind): string {
@@ -517,7 +529,7 @@ function admin_handle_appeal(array $admin, int $appealId, string $decision, stri
         }
         $typeText = label(APPEAL_TYPE_LABELS, $a['appeal_type']);
         $resultText = label(APPEAL_STATUS_LABELS, $decision);
-        admin_log($adminId, 'appeal_' . $decision, 'appeal', $appealId, $typeText . '；' . ($effect !== '' ? $effect . '；' : '') . '回覆：' . $reply);
+        admin_log($adminId, $decision === 'approved' ? 'approve_appeal' : 'reject_appeal', 'appeal', $appealId, $typeText . '；' . ($effect !== '' ? $effect . '；' : '') . '回覆：' . $reply);
         notify($userId, 'appeal_result', '您的' . $typeText . '（#' . $appealId . '）處理結果：' . $resultText . ($effect !== '' ? '，' . $effect : '') . '。', 'appeal.php');
         if ($a['appeal_type'] === 'block' && $u !== null) {
             // 封鎖申訴結果屬於重要通知，要寄 Email

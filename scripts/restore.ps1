@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   把 backup.ps1 產生的 .sql 備份匯入 MySQL（A9 備份還原演練）。Windows PowerShell 5.1 與 PowerShell 7 皆可執行。
 
@@ -185,9 +185,9 @@ $optFile = New-MysqlOptionFile $User (Get-DbPassword $AskPassword.IsPresent) $Db
 
 # 以 mysql -N -B -e 執行查詢，回傳每列的欄位陣列
 function Invoke-Query([string]$Sql, [string]$Db = '') {
-    $args = @("--defaults-extra-file=$optFile", '--default-character-set=utf8mb4', '-N', '-B', '-e', $Sql)
-    if ($Db -ne '') { $args += $Db }
-    $r = Invoke-Native $mysql $args
+    $queryArgs = @("--defaults-extra-file=$optFile", '--default-character-set=utf8mb4', '-N', '-B', '-e', $Sql)
+    if ($Db -ne '') { $queryArgs += $Db }
+    $r = Invoke-Native $mysql $queryArgs
     if ($r.ExitCode -ne 0) { throw "mysql 執行失敗（exit $($r.ExitCode)）：$($r.StdErr)" }
     $rows = @()
     foreach ($line in ($r.StdOut -split "`r?`n")) {
@@ -221,7 +221,7 @@ try {
     $existing = [int](Invoke-Query "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$Database'")[0][0]
     if ($existing -gt 0) {
         if (-not $Force) {
-            throw "目標資料庫 $Database 已有 $existing 張資料表。還原會覆蓋整個資料庫；確定要執行請加 -Force（演練時建議改用新的資料庫名稱，例如 -Database ${Database}_restore）。"
+            throw "目標資料庫 $Database 已有 $existing 張資料表。還原會覆蓋整個資料庫；確定要執行請加 -Force（演練時請改用新的資料庫名稱，例如 -Database textbook_exchange_restore）。"
         }
         Write-Warning "-Force：刪除並重建資料庫 $Database"
         [void](Invoke-Query "DROP DATABASE ``$Database``")

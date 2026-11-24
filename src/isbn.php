@@ -306,3 +306,13 @@ function isbn_source_label(?string $source): string
 {
     return ISBN_SOURCE_LABELS[$source ?? ''] ?? '賣家手動填寫';
 }
+
+/**
+ * 中文書（台灣 978-957／978-986／978-626、中國 978-7）的書名若沒有任何漢字，
+ * 多半是書目資料庫的羅馬拼音書名（例如 Open Library 的「Kuai ji xue」＝會計學），需要賣家改成實體書上的書名。
+ */
+function isbn_title_needs_review(string $isbn13, string $title): bool
+{
+    $chinese = (bool)preg_match('/^(978957|978986|978626|9787)/', $isbn13);
+    return $chinese && !preg_match('/\p{Han}/u', $title);
+}

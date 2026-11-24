@@ -100,7 +100,12 @@
           publisherInput.value = b.publisher || '';
           renderCover(b.cover_url, b.title);
           updateSourceLabel();
-          setStatus(statusEl, 'success', '已從 ' + (b.source_label || '書目資料庫') + ' 帶入書目資料，請對照實體書確認書名、封面與版次。');
+          var from = '已從 ' + (b.source_label || '書目資料庫') + ' 帶入書目資料';
+          if (b.needs_review) {
+            setStatus(statusEl, 'warning', from + '，但書名是羅馬拼音，請改成實體書上的中文書名，並確認封面與版次。');
+          } else {
+            setStatus(statusEl, 'success', from + '，請對照實體書確認書名、封面與版次。');
+          }
           var edition = $('edition');
           if (edition && !edition.value) { edition.focus(); }
           requestSuggestion();
