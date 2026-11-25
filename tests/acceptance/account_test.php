@@ -383,3 +383,15 @@ test('AC-ACC-16 未登入進入我的帳號頁會導向登入頁；未申請直�
     assert_contains('forgot-password.php', $c->url);
     assert_contains('請先輸入註冊信箱', $c->body);
 });
+
+test('AC-ACC-17 同一帳號 24 小時內最多寄 5 組重設驗證碼，超過不再寄信（訊息相同）', function () {
+    $u = make_user();
+    // 模擬今天已申請過 5 組（皆已失效）
+    for ($i = 0; $i < 5; $i++) {
+        db_insert("INSERT INTO email_codes (user_id, purpose, code_hash, attempts, expires_at, consumed_at, created_at)
+                   VALUES (?, 'reset_password', ?, 5, NOW(), NOW(), DATE_SUB(NOW(), INTERVAL ? MINUTE))", [(int)$u['id'], str_repeat('0', 64), 10 + $i]);
+    }
+    $c = acc_request_reset($u['email']);
+    assert_contains('如果這個信箱是已完成驗證的帳號', $c->body, '應顯示與一般情況相同的訊息');
+    assert_true(last_mail_to($u['email']) === null, '超過每日上限不應寄信');
+});

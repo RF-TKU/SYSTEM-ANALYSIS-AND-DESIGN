@@ -59,7 +59,7 @@ $confPath = Join-Path $Runtime 'nginx\conf\textbook.conf'
 $prefix = (Join-Path $Runtime 'nginx') + '\'
 & $nginx -p $prefix -c 'conf/textbook.conf' -t
 if ($LASTEXITCODE -ne 0) { throw 'nginx 設定檢查失敗' }
-Start-Process -FilePath $nginx -ArgumentList '-p', "`"$prefix`"", '-c', 'conf/textbook.conf' -WorkingDirectory $prefix -WindowStyle Hidden
+Start-Process -FilePath $nginx -ArgumentList @('-p', $prefix, '-c', 'conf/textbook.conf') -WorkingDirectory $prefix -WindowStyle Hidden
 Start-Sleep -Seconds 2
 Write-Host "已啟動：nginx http://127.0.0.1:$Port ，php-cgi x $Workers（$BasePort-$($BasePort+$Workers-1)），DB=$DbName"
 Write-Host "測完請執行 stop-pool.ps1"

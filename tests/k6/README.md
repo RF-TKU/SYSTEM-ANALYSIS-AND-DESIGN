@@ -113,3 +113,17 @@ PowerShell 沒有 `tee` 的話改用 `| Tee-Object -FilePath tests/k6/results/fu
 - 壓測會真的寫入資料（上架、訂單、驗證碼），只能對 `tx_load` 這類測試資料庫執行。
 - 結果只代表執行壓測那台電腦的效能；k6 與網站、MySQL 在同一台機器上會互搶 CPU，報告要寫明環境（見 `docs/壓測報告.md`）。
 - 測完：關掉伺服器、把 `.env` 改回原狀；`tx_load` 可保留或刪除。
+
+## 6. 2-c 多程序測試伺服器：nginx + php-cgi（Windows，建議用來取代 php -S）
+
+`tests/k6/nginx/` 內有 `nginx.conf.template`、`start-pool.ps1`、`stop-pool.ps1`。需要 `<runtime>\php\php-cgi.exe` 與 `<runtime>\nginx\nginx.exe`（nginx.org 的 Windows 穩定版 zip 解壓即可）。
+
+```powershell
+powershell -File tests\k6\nginx\start-pool.ps1 [-Runtime C:\Users\user\textbook-dev-runtime] [-Workers 8] [-Port 8108] [-DbName tx_load]
+# BASE_URL=http://127.0.0.1:8108 ，照第 3 節執行 k6
+powershell -File tests\k6\nginx\stop-pool.ps1 [-Runtime ...] [-Workers 8]
+```
+
+- 啟動腳本會用程序環境變數（APP_ENV、TEST_FIXED_OTP、MAIL_DRIVER、DB_NAME…）啟動 N 個 php-cgi（127.0.0.1:9101…），**不需改 `.env`**，並產生 `<runtime>\nginx\conf\textbook.conf`。
+- 必須設 `PHP_FCGI_MAX_REQUESTS=0`（腳本已設），nginx 不可開 `fastcgi_keep_conn`／upstream `keepalive`（Windows 的 php-cgi 一次只服務一條連線，閒置長連線會讓其他請求卡到逾時）。
+- `stop-pool.ps1` 會停掉該 runtime 底下所有 nginx 與 php-cgi（不動 MySQL）。測完務必執行。

@@ -106,6 +106,32 @@ function report_load_target(string $type, int $id): ?array
     return null;
 }
 
+/**
+ * 檢舉人是否看得到這個對象：與一般頁面的檢視權限一致（listing.php、note.php、user.php 會回 404 的內容，
+ * 檢舉頁也不顯示），避免藉由 report.php?type=…&id=… 逐一讀取已下架商品、隱藏共筆／評價、未驗證帳號。
+ * 管理員全部可看；訂單另由 report_is_order_party() 檢查；自己的內容另由 report_is_own() 回 403。
+ */
+function report_target_visible(array $target, array $viewer): bool
+{
+    if (($viewer['role'] ?? '') === 'admin' || $target['type'] === 'order') {
+        return true;
+    }
+    if ($target['owner_id'] !== null && (int)$target['owner_id'] === (int)$viewer['id']) {
+        return true;
+    }
+    $row = $target['row'];
+    return match ($target['type']) {
+        'user'    => db_value('SELECT email_verified_at FROM users WHERE id = ?', [(int)$row['id']]) !== null,
+        'product' => in_array($row['status'], ['available', 'reserved', 'sold'], true)
+                     && db_value('SELECT status FROM users WHERE id = ?', [(int)$row['seller_id']]) === 'active',
+        // 檢舉審查中（hidden）的共筆仍可由其他人補充檢舉（admin_handle_report 會等所有檢舉都處理完才恢復）；頁面只顯示標題與課程，不顯示連結與說明
+        'note'    => in_array($row['status'], ['active', 'hidden'], true)
+                     && db_value('SELECT status FROM users WHERE id = ?', [(int)$row['user_id']]) === 'active',
+        'review'  => (int)$row['is_hidden'] === 0,
+        default   => false,
+    };
+}
+
 /** 是否為訂單當事人（買方或賣方） */
 function report_is_order_party(array $target, int $userId): bool
 {

@@ -8,7 +8,7 @@ require_once __DIR__ . '/../src/admin.php';
  * 1. 只能用一次：資料庫已有管理員時直接拒絕、不顯示表單
  * 2. 必須填 .env 的 ADMIN_SETUP_TOKEN（hash_equals 比對）；未設定時整頁停用
  * 3. 只接受 127.0.0.1 / ::1 的請求
- * 4. 建立完成後請刪除或改名此檔案（寫在部署說明）
+ * 4. 建立完成後請刪除此檔案或移出 public/ 資料夾（寫在部署說明）
  * 管理員與會員共用 users 表（role=admin），同樣要通過信箱驗證，之後每次登入都要二步驟驗證。
  */
 
@@ -20,7 +20,7 @@ if (!is_local_request()) {
 } elseif ($setupToken === '') {
     $blockedMessage = '尚未在 .env 設定 ADMIN_SETUP_TOKEN，管理員註冊頁已停用。';
 } elseif (admin_exists()) {
-    $blockedMessage = '系統已經有管理員帳號，管理員註冊頁只能使用一次，已停用。請刪除或改名此檔案。';
+    $blockedMessage = '系統已經有管理員帳號，管理員註冊頁只能使用一次，已停用。請刪除此檔案或移出 public/ 資料夾。';
 }
 
 $errors = [];
@@ -101,7 +101,7 @@ if ($blockedMessage !== null) {
 render_header('建立管理員帳號', ['narrow' => true, 'css' => ['admin.css']]);
 ?>
 <div class="alert alert-warning setup-reminder" role="note">
-  <strong>建立完成後請刪除或改名此檔案</strong>（public/admin-setup.php），避免他人自行註冊管理員。此步驟已寫在部署說明。
+  <strong>建立完成後請刪除此檔案或移出 public/ 資料夾</strong>（public/admin-setup.php），避免他人自行註冊管理員。此步驟已寫在部署說明。
 </div>
 <section class="card">
   <h1>建立管理員帳號</h1>

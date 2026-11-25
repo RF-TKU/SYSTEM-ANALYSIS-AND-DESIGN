@@ -19,6 +19,8 @@ const ACCOUNT_ROLE_LABELS = [
 
 /** 忘記密碼流程在 session 中的有效時間（驗證碼本身 10 分鐘有效，這裡多留一點緩衝） */
 const RESET_SESSION_SECONDS = 1800;
+/** 同一帳號 24 小時內最多寄出的重設密碼驗證碼組數（防長期暴力破解） */
+const ACCOUNT_RESET_DAILY_LIMIT = 5;
 
 /** 忘記密碼頁不論帳號是否存在都顯示這段訊息 */
 const RESET_GENERIC_MESSAGE = '如果這個信箱是已完成驗證的帳號，我們已寄出重設密碼驗證碼（10 分鐘內有效）。請到信箱收信後在下方輸入；60 秒內不會重複寄送。';
@@ -167,6 +169,14 @@ function password_reset_request(string $email): bool
             $_SESSION['reset_user_id'] = null;
             $_SESSION['reset_at'] = time();
         }
+        return false;
+    }
+    // 防長期暴力破解：同一帳號 24 小時內最多寄 5 組重設驗證碼（超過時顯示相同訊息、不寄信）
+    $today = (int)db_value("SELECT COUNT(*) FROM email_codes WHERE user_id = ? AND purpose = 'reset_password' AND created_at > DATE_SUB(NOW(), INTERVAL 1 DAY)", [$uid]);
+    if ($today >= ACCOUNT_RESET_DAILY_LIMIT) {
+        app_log('warning', '重設密碼申請超過每日上限', ['user_id' => $uid]);
+        $_SESSION['reset_user_id'] = null;
+        $_SESSION['reset_at'] = time();
         return false;
     }
     $code = create_email_code($uid, 'reset_password');

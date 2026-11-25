@@ -82,16 +82,24 @@ function verify_email_code(int $userId, string $purpose, string $code): array
         db_exec('UPDATE email_codes SET consumed_at = NOW() WHERE id = ?', [(int)$row['id']]);
         return ['ok' => false, 'error' => '錯誤次數過多，驗證碼已失效，請重新取得驗證碼'];
     }
+    // 先以條件式 UPDATE（原子操作）佔用一次嘗試機會，再比對驗證碼：
+    // 避免多個同時送出的請求都讀到相同的 attempts，而繞過「輸錯 5 次即失效」的限制
+    $id = (int)$row['id'];
+    if (db_exec('UPDATE email_codes SET attempts = attempts + 1 WHERE id = ? AND consumed_at IS NULL AND attempts < ?', [$id, OTP_MAX_ATTEMPTS]) !== 1) {
+        return ['ok' => false, 'error' => '驗證碼已失效，請重新取得驗證碼'];
+    }
     if (strlen($code) !== 6 || !hash_equals($row['code_hash'], otp_hash($code))) {
-        $attempts = (int)$row['attempts'] + 1;
+        $attempts = (int)db_value('SELECT attempts FROM email_codes WHERE id = ?', [$id]);
         if ($attempts >= OTP_MAX_ATTEMPTS) {
-            db_exec('UPDATE email_codes SET attempts = ?, consumed_at = NOW() WHERE id = ?', [$attempts, (int)$row['id']]);
+            db_exec('UPDATE email_codes SET consumed_at = NOW() WHERE id = ? AND consumed_at IS NULL', [$id]);
             return ['ok' => false, 'error' => '驗證碼錯誤已達 5 次，驗證碼已失效，請重新取得驗證碼'];
         }
-        db_exec('UPDATE email_codes SET attempts = ? WHERE id = ?', [$attempts, (int)$row['id']]);
         return ['ok' => false, 'error' => '驗證碼錯誤（剩餘 ' . (OTP_MAX_ATTEMPTS - $attempts) . ' 次）'];
     }
-    db_exec('UPDATE email_codes SET consumed_at = NOW() WHERE id = ?', [(int)$row['id']]);
+    // 正確：作廢驗證碼，並退回剛才佔用的次數（attempts 只記錄輸錯的次數，與原本語意相同）
+    if (db_exec('UPDATE email_codes SET consumed_at = NOW(), attempts = attempts - 1 WHERE id = ? AND consumed_at IS NULL', [$id]) !== 1) {
+        return ['ok' => false, 'error' => '驗證碼已失效，請重新取得驗證碼'];
+    }
     return ['ok' => true, 'error' => null];
 }
 

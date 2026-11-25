@@ -61,6 +61,7 @@ if (PHP_SAPI !== 'cli') {
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: same-origin');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    header_remove('X-Powered-By');   // 不對外透露 PHP 版本（php.ini 的 expose_php 預設為 On）
 
     // Session Cookie：Secure 依環境切換（SESSION_SECURE=auto 時只在 HTTPS 下加 Secure，手機用區網 http 連線才登得進去）
     $secureSetting = strtolower(env('SESSION_SECURE', 'auto') ?? 'auto');

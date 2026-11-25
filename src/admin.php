@@ -169,7 +169,9 @@ function admin_block_user_tx(array $admin, int $userId, string $reason, bool $sk
     if ($n !== 1) {
         throw new AdminActionError('封鎖失敗，使用者狀態已變更，請重新整理後再試');
     }
-    admin_log((int)$admin['id'], 'block_user', 'user', $userId, '原因：' . $reason);
+    // 取消被封鎖者所有進行中的訂單（買或賣），並通知交易對方
+    $cancelled = order_cancel_open_for_user($userId, '交易對方帳號已被停權', (int)$admin['id']);
+    admin_log((int)$admin['id'], 'block_user', 'user', $userId, '原因：' . $reason . ($cancelled > 0 ? "；取消進行中訂單 {$cancelled} 筆" : ''));
     notify($userId, 'account', '您的帳號已被管理員封鎖（原因：' . str_limit($reason, 80) . '），如有異議可提出申訴。', 'appeal.php');
     admin_defer_mail($u['email'], '【二手書媒合】帳號封鎖通知', admin_mail_body(
         $u['nickname'],

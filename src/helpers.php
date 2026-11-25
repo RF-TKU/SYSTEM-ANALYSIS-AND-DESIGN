@@ -69,8 +69,9 @@ function is_https(): bool
 /** 只允許站內相對路徑，避免開放式重新導向（open redirect） */
 function safe_next(?string $next, string $fallback = 'index.php'): string
 {
-    $next = (string)$next;
-    if ($next === '' || preg_match('~^(?:[a-z][a-z0-9+.-]*:|//|\\\\)~i', $next) || str_contains($next, "\n") || str_contains($next, "\r")) {
+    $next = trim((string)$next);
+    // 反斜線與控制字元（含 Tab）一律拒絕：瀏覽器會把 "/\evil.com"、"/<Tab>/evil.com" 正規化成 "//evil.com"（外部網站）
+    if ($next === '' || preg_match('~^(?:[a-z][a-z0-9+.-]*:|//)~i', $next) || preg_match('~[\\\\\x00-\x1F\x7F]~', $next)) {
         return $fallback;
     }
     return ltrim($next, '/');
@@ -218,7 +219,8 @@ function app_log(string $level, string $message, array $context = []): void
 /** 簡易分頁：回傳 [page, perPage, offset] */
 function pagination(int $perPage = 20): array
 {
-    $page = max(1, (int)($_GET['page'] ?? 1));
+    // 上限 100000：避免超大頁碼讓 OFFSET 溢位成浮點數（造成 500，非正式環境還會顯示錯誤細節）
+    $page = min(100000, max(1, (int)($_GET['page'] ?? 1)));
     return [$page, $perPage, ($page - 1) * $perPage];
 }
 

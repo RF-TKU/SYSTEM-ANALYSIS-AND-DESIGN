@@ -1,7 +1,5 @@
-# nginx 設定範本：由 start-pool.ps1 把 @@...@@ 佔位字換成實際值後輸出到 <runtime>\nginx\conf\textbook.conf
-# @@LISTEN_PORT@@  對外埠（預設 8108）
-# @@DOC_ROOT@@     專案 public/ 資料夾（正斜線）
-# @@UPSTREAM_SERVERS@@  每個 php-cgi 一行 "server 127.0.0.1:91xx;"
+# nginx 設定範本：由 start-pool.ps1 把佔位字 LISTEN_PORT、DOC_ROOT、UPSTREAM_SERVERS（前後各兩個 @）換成實際值，
+# 輸出到 <runtime>\nginx\conf\textbook.conf。埠預設 8108；upstream 每個 php-cgi 一行。
 worker_processes  2;
 error_log  logs/error.log warn;
 pid        logs/nginx.pid;
@@ -18,9 +16,9 @@ http {
     keepalive_timeout 30;
 
     upstream php_pool {
-        # 預設 round robin
+        # 預設 round robin（每個請求新開連線）
 @@UPSTREAM_SERVERS@@
-        keepalive 16;
+        # 不可開 keepalive／fastcgi_keep_conn：Windows 的 php-cgi 一次只服務一條連線，閒置的長連線會霸佔 worker，其他請求就卡到逾時
     }
 
     server {
@@ -36,7 +34,6 @@ http {
         location ~ \.php$ {
             try_files $uri =404;
             fastcgi_pass   php_pool;
-            fastcgi_keep_conn on;
             fastcgi_index  index.php;
             fastcgi_read_timeout 60s;
             fastcgi_param  SCRIPT_FILENAME  $document_root$fastcgi_script_name;

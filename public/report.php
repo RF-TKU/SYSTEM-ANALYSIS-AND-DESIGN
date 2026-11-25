@@ -13,8 +13,8 @@ if (!isset(REPORT_REASONS_BY_TYPE[$type]) || $id <= 0) {
     abort(404);
 }
 $target = report_load_target($type, $id);
-if ($target === null) {
-    abort(404);
+if ($target === null || !report_target_visible($target, $user)) {
+    abort(404);   // 一般頁面看不到的內容（已下架商品、隱藏共筆／評價、未驗證帳號）在檢舉頁也不顯示
 }
 if ($type === 'order' && !report_is_order_party($target, $uid)) {
     abort(403, '只有這筆訂單的買方或賣方可以檢舉此訂單');

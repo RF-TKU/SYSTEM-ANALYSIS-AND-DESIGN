@@ -395,6 +395,44 @@ function order_cancel_open_for_product(int $productId, string $reason, ?int $act
     return db()->inTransaction() ? $run() : db_transaction($run);
 }
 
+/**
+ * 取消某使用者（買方或賣方）所有 pending／confirmed 訂單並通知交易對方（帳號被封鎖時使用）。
+ * 已確認的訂單被取消時，交易中（reserved）的商品改回 available。鎖定順序：先商品、再訂單。
+ */
+function order_cancel_open_for_user(int $userId, string $reason, ?int $actorId = null): int
+{
+    $reason = mb_substr(trim($reason) !== '' ? trim($reason) : '交易對方帳號已停權', 0, ORDER_CANCEL_REASON_MAX);
+    $run = function () use ($userId, $reason, $actorId): int {
+        $rows = db_all(
+            "SELECT id, product_id FROM orders WHERE (buyer_id = ? OR seller_id = ?) AND status IN ('pending','confirmed') ORDER BY product_id, id",
+            [$userId, $userId]
+        );
+        $n = 0;
+        foreach ($rows as $r) {
+            $p = db_one('SELECT id, title, status FROM products WHERE id = ? FOR UPDATE', [(int)$r['product_id']]);
+            $o = db_one('SELECT id, buyer_id, seller_id, status FROM orders WHERE id = ? FOR UPDATE', [(int)$r['id']]);
+            if ($o === null || !in_array($o['status'], ['pending', 'confirmed'], true)) {
+                continue;
+            }
+            $changed = db_exec(
+                "UPDATE orders SET status = 'cancelled', cancelled_by = ?, cancel_reason = ?, cancelled_at = NOW() WHERE id = ? AND status IN ('pending','confirmed')",
+                [$actorId, $reason, (int)$o['id']]
+            );
+            if ($changed !== 1) {
+                continue;
+            }
+            if ($o['status'] === 'confirmed' && $p !== null && $p['status'] === 'reserved') {
+                db_exec("UPDATE products SET status = 'available' WHERE id = ? AND status = 'reserved'", [(int)$p['id']]);
+            }
+            $other = (int)$o['buyer_id'] === $userId ? (int)$o['seller_id'] : (int)$o['buyer_id'];
+            notify($other, 'order_cancelled', '「' . order_short_title(['title' => $p['title'] ?? '']) . '」的訂單已取消：' . $reason, 'order.php?id=' . (int)$o['id']);
+            $n++;
+        }
+        return $n;
+    };
+    return db()->inTransaction() ? $run() : db_transaction($run);
+}
+
 /** 訂單列表：$side = 'buy'（我買的）或 'sell'（我賣的）；$status 為 null 時不篩選 */
 function orders_for_user(int $userId, string $side, ?string $status, int $limit, int $offset): array
 {

@@ -598,7 +598,7 @@ test('AC-ADM-12 admin-setup：設定碼錯誤被拒，頁面顯示刪除提醒',
         $c = new TestClient();
         $c->get('admin-setup.php');
         assert_status(200, $c);
-        assert_contains('建立完成後請刪除或改名此檔案', $c->body);
+        assert_contains('建立完成後請刪除此檔案或移出 public/ 資料夾', $c->body);
         assert_contains('name="setup_token"', $c->body);
         $email = 'setup_bad_' . bin2hex(random_bytes(3)) . '@mail.test.edu.tw';
         $c->post('admin-setup.php', ['setup_token' => 'wrong-token', 'email' => $email, 'password' => 'Admin1234', 'password_confirm' => 'Admin1234', 'nickname' => '管理員', 'school' => '測試大學']);
@@ -619,7 +619,7 @@ test('AC-ADM-13 admin-setup：已有管理員時拒絕且不顯示表單', funct
     assert_status(403, $c);
     assert_contains('已經有管理員帳號', $c->body);
     assert_not_contains('name="setup_token"', $c->body);
-    assert_contains('建立完成後請刪除或改名此檔案', $c->body);
+    assert_contains('建立完成後請刪除此檔案或移出 public/ 資料夾', $c->body);
     $email = 'setup_dup_' . bin2hex(random_bytes(3)) . '@mail.test.edu.tw';
     $c->post('admin-setup.php', ['setup_token' => env('ADMIN_SETUP_TOKEN'), 'email' => $email, 'password' => 'Admin1234', 'password_confirm' => 'Admin1234', 'nickname' => '第二個管理員', 'school' => '測試大學']);
     assert_status(403, $c);
@@ -736,4 +736,31 @@ test('AC-ADM-16 違規下架商品時，同一交易取消該商品所有待確�
     assert_eq('taken_down', db_value('SELECT status FROM products WHERE id = ?', [(int)$p2['id']]));
     assert_eq('cancelled', db_value('SELECT status FROM orders WHERE id = ?', [(int)$o2['id']]));
     assert_eq(1, adm_t_log_count('resolve_report', 'report', $rid));
+});
+
+test('AC-ADM-17 封鎖使用者 → 其進行中的買賣訂單自動取消、交易中商品回到上架中、通知對方', function () {
+    $admin = make_admin();
+    $bad = make_user();
+    $seller = make_user();
+    $buyer = make_user();
+    // 被封鎖者是買家：已確認的訂單（商品交易中）
+    $p1 = make_product((int)$seller['id'], ['status' => 'reserved']);
+    $o1 = make_order($p1, (int)$bad['id'], 'confirmed');
+    // 被封鎖者是賣家：待確認的訂單
+    $p2 = make_product((int)$bad['id']);
+    $o2 = make_order($p2, (int)$buyer['id'], 'pending');
+    // 已完成的訂單不受影響
+    $p3 = make_product((int)$seller['id'], ['status' => 'sold']);
+    $o3 = make_order($p3, (int)$bad['id'], 'completed');
+
+    $c = login_as($admin);
+    $c->post('admin/user.php?id=' . $bad['id'], ['action' => 'block', 'reason' => '多次放鳥經檢舉成立']);
+    assert_eq('blocked', db_value('SELECT status FROM users WHERE id = ?', [(int)$bad['id']]));
+    assert_eq('cancelled', db_value('SELECT status FROM orders WHERE id = ?', [(int)$o1['id']]));
+    assert_eq('cancelled', db_value('SELECT status FROM orders WHERE id = ?', [(int)$o2['id']]));
+    assert_eq('completed', db_value('SELECT status FROM orders WHERE id = ?', [(int)$o3['id']]));
+    assert_eq('available', db_value('SELECT status FROM products WHERE id = ?', [(int)$p1['id']]), '交易中商品應回到上架中');
+    assert_eq(1, (int)db_value("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = 'order_cancelled'", [(int)$seller['id']]), '賣家應收到取消通知');
+    assert_eq(1, (int)db_value("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND type = 'order_cancelled'", [(int)$buyer['id']]), '買家應收到取消通知');
+    assert_contains('取消進行中訂單 2 筆', (string)db_value("SELECT detail FROM admin_logs WHERE action = 'block_user' AND target_id = ? ORDER BY id DESC LIMIT 1", [(int)$bad['id']]));
 });
