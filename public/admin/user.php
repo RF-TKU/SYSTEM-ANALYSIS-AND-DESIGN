@@ -118,7 +118,7 @@ admin_header('使用者 ' . $u['nickname']);
     <?php endif; ?>
     <?php if ($u['status'] === 'active'): ?>
       <hr>
-      <form method="post" action="<?= e(url($self)) ?>">
+      <form method="post" action="<?= e(url($self)) ?>" data-confirm="確定要發送這則警告嗎？對方會收到站內通知。">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="warn">
         <div class="form-group">

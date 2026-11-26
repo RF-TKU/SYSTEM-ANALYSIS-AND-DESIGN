@@ -154,7 +154,7 @@ admin_header('評價管理');
               <?php if ($r['comment'] !== ''): ?><br><span class="small pre-wrap"><?= e($r['comment']) ?></span><?php endif; ?></td>
             <td class="small nowrap"><?= e(format_datetime($r['created_at'])) ?></td>
             <td class="admin-action-cell">
-              <form method="post" action="<?= e(url('admin/reviews.php')) ?>" class="inline-action">
+              <form method="post" action="<?= e(url('admin/reviews.php')) ?>" class="inline-action" data-confirm="<?= (int)$r['is_hidden'] === 1 ? '確定要取消隱藏這則評價嗎？取消後會重新列入平均。' : '確定要隱藏這則評價嗎？隱藏後不列入平均。' ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="review_id" value="<?= (int)$r['id'] ?>">
                 <input type="hidden" name="return" value="<?= e($returnPath) ?>">
