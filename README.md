@@ -93,6 +93,7 @@ textbook-exchange/
 │  ├─ acceptance/*_test.php   各模組驗收測試（auth、account、listings、orders、admin、notes_price）
 │  └─ k6/                  壓測腳本 loadtest.js 與資料、結果
 ├─ docs/                   專案文件（見下方文件索引）
+├─ portable/               Windows 一鍵執行環境（啟動程式與說明）
 ├─ storage/
 │  ├─ logs/                紀錄檔（app.log、mail.log、測試結果）— 不提交
 │  └─ backups/             資料庫備份檔 — 不提交
@@ -216,6 +217,8 @@ php tests/run.php --db=tx_test --port=8100
 | [docs/章程修訂建議.md](docs/章程修訂建議.md) | 依部署決策需修改的章程段落與待決事項 | — | 已完成（待組內確認） |
 | [docs/開發進度與接續說明.md](docs/開發進度與接續說明.md) | 各模組進度與整合待辦（開發內部用） | — | lead 持續更新 |
 | [docs/結案紀錄.md](docs/結案紀錄.md) | A9 結案條件檢核、交接清單 | D3 | V0.1：A9 已逐項檢核；人工展示、4 項待決事項與簽核待組員 |
+| [docs/影片講稿.md](docs/影片講稿.md) | 期末操作展示影片的講稿與時間分配 | — | 草稿（待組內確認） |
+| [portable/README.md](portable/README.md) | Windows 一鍵執行環境（不含 PHP、MySQL 執行檔） | — | 已完成 |
 
 D1 的介面原型（Figma）不放在版本庫，請見共用雲端硬碟「二手書媒合專案」資料夾。
 
